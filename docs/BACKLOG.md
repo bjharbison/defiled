@@ -10,16 +10,16 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 
 - [ ] M0-1 [F] Architecture doc `docs/ARCHITECTURE.md` from design section 5 (folders, autoloads, signals between systems, data formats, test strategy). Specs for M0-3 to M0-6 and M1-2.
 - [ ] M0-2 [O-free] Project skeleton: `project.godot` (Godot 4.4.1, Forward+, 1280x800 window, stretch mode canvas_items/expand), folders from the design, `Game`/`Settings`/`Audio` autoload stubs, `tools/run_tests.sh`, `tests/validate_project.py` (tabs only, no global `randi()`/`randf()`, every `.tscn` loads, asset-table rule), `tests/headless_tests.gd` runner, `.gitignore` (build/, .godot/), `AGENTS.md` kept current (preserve CLAUDE.md).
-- [ ] M0-3 [O] Input map, gamepad first (Deck layout): move, look, crouch, lean L/R, interact, hold-act, flashlight, notebook, pause; glyph switching on last-used device; keyboard and mouse fallback.
-- [ ] M0-4 [O] `tools/screenshot.gd` fixtures and `tools/perf_probe.gd`; `docs/PERF.md` with budgets for the Deck preset.
-- [ ] M0-5 [O] Settings and quality presets as data (Deck, PC) with a settings menu: sensitivity, invert Y, subtitle size, volumes, reduce motion, reduced-flash/non-flashing mode; saved to `user://settings.cfg`.
-- [ ] M0-6 [O] Save: chapter checkpoints, atomic write, versioned format, tests.
+- [ ] M0-3 [O] Input map, gamepad first (Deck layout): move, look, crouch, lean L/R, interact, hold-act, flashlight, notebook, pause; glyph switching on last-used device; keyboard and mouse fallback. (spec: yes)
+- [ ] M0-4 [O] `tools/screenshot.gd` fixtures and `tools/perf_probe.gd`; `docs/PERF.md` with budgets for the Deck preset. (spec: yes)
+- [ ] M0-5 [O] Settings and quality presets as data (Deck, PC) with a settings menu: sensitivity, invert Y, subtitle size, volumes, reduce motion, reduced-flash/non-flashing mode; saved to `user://settings.cfg`. (spec: yes)
+- [ ] M0-6 [O] Save: chapter checkpoints, atomic write, versioned format, tests. (spec: yes)
 - [ ] M0-7 [O-free] Export presets for Linux x86_64 and Windows x86_64 and `docs/INSTALL.md` (PC; Steam Deck as non-Steam game, recommended controller layout).
 
 ## M1 Feel the Drift (checkpoint CP1)
 
 - [ ] M1-1 [F] Greybox test corridor design and the "feel" spec: Drift list sway, stairwell stagger, the pulse (audio + rumble), ventilation and hum layers. Specs for M1-2 to M1-6.
-- [ ] M1-2 [O] First-person controller: walk, slow walk, sprint (noise), crouch, lean, interact, hold-to-act, head bob, Drift sway with reduce-motion option.
+- [ ] M1-2 [O] First-person controller: walk, slow walk, sprint (noise), crouch, lean, interact, hold-to-act, head bob, Drift sway with reduce-motion option. (spec: yes)
 - [ ] M1-3 [O] `levels/test_corridor/`: Lower Ring greybox from CC0 space-base kit pieces with a stairwell (handrails both sides), a crawlway and a hab door; `world/drift_zone.gd`.
 - [ ] M1-4 [O] Audio director and generated station soundscape: recycled-air hiss, conduit ticks, far clangs, the pulse, the idol's layered flute tones (synthesized), ducking.
 - [ ] M1-5 [O] Lighting look: amber night-cycle strips, emergency red, guttering strip shader, light-change post-process (stutter, depth shift); Deck and PC values; early micro-fixture validating opaque cuts and invisible idol repositioning.
