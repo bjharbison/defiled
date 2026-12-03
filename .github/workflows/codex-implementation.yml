@@ -8,6 +8,7 @@ on:
         type: string
 permissions:
   contents: read
+  pull-requests: read
 concurrency:
   group: defiled-codex-implementation
   cancel-in-progress: false
@@ -78,7 +79,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$BASE"
           git add -N -- .
           mkdir -p "$RUNNER_TEMP/defiled-patch"
-          git diff --binary HEAD > "$RUNNER_TEMP/defiled-patch/change.patch"
+          git diff --no-renames --binary HEAD > "$RUNNER_TEMP/defiled-patch/change.patch"
           test -s "$RUNNER_TEMP/defiled-patch/change.patch"
       - uses: actions/upload-artifact@v4
         with:
@@ -119,7 +120,7 @@ jobs:
           python3 - <<'PY'
           import subprocess, sys
           from pathlib import PurePosixPath
-          paths = subprocess.check_output(["git","diff","--cached","--name-only","-z"]).decode().split("\0")
+          paths = subprocess.check_output(["git","diff","--cached","--no-renames","--name-only","-z"]).decode().split("\0")
           roots = {"core","player","world","horror","investigation","ui","npc","levels","audio","assets","story","tools","tests"}
           docs = {"docs/PERF.md","docs/INSTALL.md","docs/ARCHITECTURE.md","docs/story/ADAPTATION.md"}
           files = {"project.godot","export_presets.cfg",".gitignore"}
