@@ -1,0 +1,143 @@
+name: Codex implementation (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      item:
+        description: "Eligible, unclaimed backlog ID (for example M0-2)"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: defiled-codex-implementation
+  cancel-in-progress: false
+jobs:
+  implement:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      base: ${{ steps.preflight.outputs.base }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Validate request and existing claims
+        id: preflight
+        env:
+          ITEM: ${{ inputs.item }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ITEM" =~ ^M[0-9]+-[0-9]+$ ]]
+          grep -qE "^- \\[ \\] $ITEM \\[(O|O-free)\\]" docs/BACKLOG.md
+          if grep -q '^STOP$' docs/RUNLOG.md; then echo "Demo finished"; exit 1; fi
+          if gh pr list --state open --limit 100 --json title,headRefName --jq '.[].title, .[].headRefName' | grep -E "(^|[^A-Za-z0-9])$ITEM([^0-9]|$)"; then
+            echo "Item already claimed"; exit 1
+          fi
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Require owner-provided API credential
+        env:
+          KEY_PRESENT: ${{ secrets.OPENAI_API_KEY != '' }}
+        shell: bash
+        run: |
+          if [[ "$KEY_PRESENT" != true ]]; then
+            echo "::error::Set OPENAI_API_KEY in repository Actions secrets to use this optional paid API runner."
+            exit 1
+          fi
+      - name: Install Godot 4.4.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb libgl1 libgl1-mesa-dri
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Codex implementation
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: ":workspace"
+          prompt: |
+            Read AGENTS.md, docs/PIPELINE.md, docs/RUN_RULES.md, design, backlog and relevant spec/source.
+            Implement only eligible unclaimed item ${{ inputs.item }}. Respect earliest-milestone dependencies.
+            Write tests first; use installed GODOT_BIN and actual verification. If blocked, do not fabricate a result.
+            Do not commit, push, change workflow files, source novella, agent rules, backlog completion, or credentials.
+            Leave reviewable worktree changes for the publisher. No external network or external uploads.
+            Report test commands/results and outstanding visual or hardware checks.
+      - name: Prepare reviewable patch
+        env:
+          BASE: ${{ steps.preflight.outputs.base }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASE"
+          git add -N -- .
+          mkdir -p "$RUNNER_TEMP/defiled-patch"
+          git diff --binary HEAD > "$RUNNER_TEMP/defiled-patch/change.patch"
+          test -s "$RUNNER_TEMP/defiled-patch/change.patch"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codex-review-patch
+          path: ${{ runner.temp }}/defiled-patch/change.patch
+          retention-days: 7
+  publish-review:
+    needs: implement
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: codex-review-patch
+          path: ${{ runner.temp }}/defiled-patch
+      - name: Apply safe patch and open PR
+        env:
+          BASE: ${{ needs.implement.outputs.base }}
+          ITEM: ${{ inputs.item }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ITEM" =~ ^M[0-9]+-[0-9]+$ ]]
+          test "$(git rev-parse HEAD)" = "$BASE" || { echo "Main changed during run; review patch manually"; exit 1; }
+          if gh pr list --state open --limit 100 --json title,headRefName --jq '.[].title, .[].headRefName' | grep -E "(^|[^A-Za-z0-9])$ITEM([^0-9]|$)"; then
+            echo "Item now claimed; review patch manually"; exit 1
+          fi
+          git apply --check --index "$RUNNER_TEMP/defiled-patch/change.patch"
+          git apply --index "$RUNNER_TEMP/defiled-patch/change.patch"
+          python3 - <<'PY'
+          import subprocess, sys
+          from pathlib import PurePosixPath
+          paths = subprocess.check_output(["git","diff","--cached","--name-only","-z"]).decode().split("\0")
+          roots = {"core","player","world","horror","investigation","ui","npc","levels","audio","assets","story","tools","tests"}
+          docs = {"docs/PERF.md","docs/INSTALL.md","docs/ARCHITECTURE.md","docs/story/ADAPTATION.md"}
+          files = {"project.godot","export_presets.cfg",".gitignore"}
+          for p in filter(None, paths):
+              q = PurePosixPath(p)
+              allowed = p in files or p in docs or p.startswith("docs/specs/") or (q.parts and q.parts[0] in roots)
+              if not allowed or q.suffix.lower() in {".pdf",".pem",".key",".p12",".env"} or any(x.startswith(".") for x in q.parts if x != ".gitignore"):
+                  sys.exit("Refusing protected or unexpected path: " + p)
+          for line in subprocess.check_output(["git","diff","--cached","--raw"]).decode().splitlines():
+              if line.startswith(":") and any(mode in {"120000","160000"} for mode in line[1:].split()[:2]):
+                  sys.exit("Refusing symlinks and submodules")
+          PY
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="run/$(date -u +%Y%m%d)-codex-$ITEM-$GITHUB_RUN_ID"
+          git switch -c "$BRANCH"
+          git commit -m "$ITEM: Codex implementation candidate"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" --title "$ITEM: Codex implementation candidate" --body "Generated by manually authorized Codex Actions run $GITHUB_RUN_ID. Independent QA and real current-head Godot checks required. Do not merge until verified."
+          gh workflow run godot-verify.yml --ref "$BRANCH"
