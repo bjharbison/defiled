@@ -1,5 +1,7 @@
 # Rules for scheduled build runs
 
+> **OpenAI migration (2026-12-03):** `AGENTS.md` and `docs/PIPELINE.md` govern ChatGPT/Codex runs and supersede the historical Claude-specific instructions below wherever they conflict (especially direct-main merging, agent identity, environment assumptions, reporting and stop controls). Preserve the original rules for reference. No unverified runtime claims or direct code merges; independent QA and PR checks are required.
+
 These runs are unattended. Nobody is watching. Never ask a question: take the most reasonable reading, write the call and the reason in `docs/RUNLOG.md`, and finish. The one exception is an action that cannot be undone and could reasonably go either way: prepare it, describe it in the report, and leave it for Brian.
 
 ## Start of every run
