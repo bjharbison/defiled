@@ -29,3 +29,15 @@ This document is the operational migration, not a change to the approved three-c
 ## Immediate critical path
 
 M0-1 architecture/specs and M0-2 skeleton can proceed independently, with separate PRs. Then M0-3 input, M0-4 capture/performance, M0-5 settings, M0-6 save, M0-7 export. M1 CP1 is the first hardware-playable corridor. M2 validates signature horror mechanics, M3 CP2 connects chapters, M4 polishes and releases. Handoff's 3–4 weeks is a rough planning assumption, not a delivery promise.
+
+## Optional API-backed Codex runner
+
+`.github/workflows/codex-implementation.yml` is manual-dispatch only, with a required backlog ID. It uses the official OpenAI Codex Action with workspace permissions, a separate publisher job, protected-path checks, a fresh-head check, and opens a review PR then dispatches Godot verification. It does not automatically merge. It has not been exercised end-to-end with a credential. Keep the scheduled ChatGPT jobs as the primary lane; manually dispatch only an unclaimed eligible item, and avoid dispatching during a scheduled build.
+
+Owner setup (only if choosing this extra API-billed option):
+- Add a project-scoped API key as repository Actions secret OPENAI_API_KEY; never paste it into chat or commit it. API billing is separate from ChatGPT subscription. Set budget controls and rotate credentials as needed.
+- In GitHub repository Settings > Actions > General, confirm Actions are enabled and allow GitHub Actions to create pull requests if needed. Do not grant broader permissions than the runner needs.
+- From Actions > Codex implementation (manual) > Run workflow, enter an eligible item (e.g. M0-2 only if not already claimed). Inspect output and the PR. If publication fails, the private patch artifact can be reviewed manually; never mark it complete until checked and merged.
+- Native Codex can instead work directly on a repo branch using AGENTS.md and the same QA gates without this optional API-backed runner.
+
+The first docs-only Godot verification run (47227313633) succeeded, with runtime checks intentionally skipped. No Godot gameplay, actual Deck frame-rate, or Codex API run has yet been verified.
