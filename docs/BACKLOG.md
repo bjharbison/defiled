@@ -30,7 +30,7 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 ## M2 Horror systems
 
 - [ ] M2-1 [F] Horror systems design: notice model and numbers, the stills presenter (data format for sequences, capture of actor poses, timing, audio), missing time, the idol stalker's director and mover rules. Tests for each written as specs. Specs for M2-3 to M2-9.
-- [ ] M2-2 [F] The idol: model (procedural mesh or primitive assembly + bronze-black shader), the "tentacles shifted when you weren't looking" effect (small changes applied only while off-screen), small and unfolded forms.
+- [ ] M2-2 [F] The idol: two static flat-topped black cylindrical states, faint worn inscriptions, exact dimensions and visibility-gated position/scale changes per `docs/IDOL_ART_DIRECTION_LOCK.md`. Winged concept reserve only.
 - [ ] M2-3 [O] Notice system (vision cone, light sampling, noise, eye contact) with tests; NPC routines v1 (idle, walk path, work).
 - [ ] M2-4 [O] Light-change build-up driven by notice value.
 - [ ] M2-5 [O] Stills presenter: pause simulation, play a sequence, black-frame cuts, silence, restore with the sting. Test fixture sequence in the test corridor; normal and non-flashing opaque-cut modes.
