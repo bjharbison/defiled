@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+GODOT_BIN="${GODOT_BIN:-godot}"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+run_probe() {
+  "$GODOT_BIN" --headless --path . --script res://tools/perf_probe.gd -- "$@"
+}
+run_probe --fixture=empty_corridor --frames=180 --json="$tmp/perf.json"
+python3 - "$tmp/perf.json" <<'PY'
+import json, math, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    d = json.load(f)
+assert d["schema"] == 1 and d["fixture"] == "empty_corridor"
+assert d["headless"] is True and d["frames"] == 180
+assert d["draw_calls"] is None and d["visible_instances"] is None
+assert d["lights"] == 2 and d["shadow_lights"] == 0
+assert all(math.isfinite(d[k]) and d[k] >= 0 for k in ("mean_ms", "p95_ms"))
+print("Verified actual headless probe JSON (CPU proxy, not hardware FPS).")
+PY
+if run_probe --fixture=unknown --frames=180 --json="$tmp/bad.json"; then
+  echo "Unknown fixture incorrectly succeeded" >&2; exit 1
+fi
+if run_probe --fixture=empty_corridor --frames=179 --json="$tmp/bad.json"; then
+  echo "Invalid frame count incorrectly succeeded" >&2; exit 1
+fi
+if "$GODOT_BIN" --headless --path . --script res://tools/screenshot.gd -- --fixture=empty_corridor --screenshot="$tmp/headless.png"; then
+  echo "Headless screenshot incorrectly succeeded" >&2; exit 1
+fi
+test ! -e "$tmp/bad.json"
+test ! -e "$tmp/headless.png"
+if command -v xvfb-run >/dev/null 2>&1; then
+  display=(xvfb-run -a -s "-screen 0 1600x1000x24")
+elif [[ -n "${DISPLAY:-}" ]]; then
+  display=()
+else
+  echo "Rendered fixture capture NOT performed: no display or xvfb-run"
+  exit 0
+fi
+DEFILED_CAPTURE_PREVIEW=1 "${display[@]}" "$GODOT_BIN" --path . --rendering-method gl_compatibility --script res://tools/screenshot.gd -- --fixture=empty_corridor --screenshot="$tmp/fixture.png"
+python3 - "$tmp/fixture.png" <<'PY'
+import struct, sys
+with open(sys.argv[1], "rb") as f:
+    header = f.read(24)
+assert header[:8] == b"\x89PNG\r\n\x1a\n"
+assert struct.unpack(">II", header[16:24]) == (1280, 800)
+print("Rendered fixture PNG header verified: 1280x800. Visual inspection still required.")
+PY
+if "${display[@]}" "$GODOT_BIN" --path . --rendering-method gl_compatibility --script res://tools/screenshot.gd -- --fixture=empty_corridor --screenshot="$tmp/missing/out.png"; then
+  echo "Unwritable screenshot path incorrectly succeeded" >&2; exit 1
+fi
+echo "Capture/performance CLI checks passed."
