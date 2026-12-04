@@ -62,6 +62,11 @@ func run(check: Callable) -> void:
 	check.call(store.write_checkpoint(path, valid, allowed) != OK, "Future version not overwritten")
 	check.call(FileAccess.get_file_as_string(path) == '{"version":2}', "Future version retained")
 	check.call(store.clear_checkpoint(path) == OK, "Clear checkpoint")
+	var precise := sample()
+	precise.run_seed = 9007199254740991
+	check.call(store.write_checkpoint(path, precise, allowed) == OK, "Maximum safe seed persists")
+	check.call(store.load_checkpoint(path, allowed).data.get("run_seed") == precise.run_seed, "Maximum safe seed roundtrip")
+	check.call(store.clear_checkpoint(path) == OK, "Clear precise checkpoint")
 	var game = GameScript.new()
 	game.checkpoint_path = path
 	game.allowed_checkpoints = allowed.duplicate(true)
@@ -70,6 +75,9 @@ func run(check: Callable) -> void:
 	check.call(not game.record_incident(valid.events[0]), "Game rejects duplicate")
 	check.call(game.request_checkpoint(&"ch1_safe") == OK, "Game saves safe checkpoint")
 	check.call(game.record_incident({"id": "later", "kind": "notice", "minutes": 3, "deaths": 1}), "Game records later incident")
+	game.checkpoint_writes_allowed = false
+	check.call(game.request_checkpoint(&"ch1_start") == ERR_BUSY, "Game refuses checkpoint while event active")
+	game.checkpoint_writes_allowed = true
 	check.call(game.restart_checkpoint() == OK and game.snapshot() == updated, "Game restores accepted checkpoint")
 	game.free()
 	var restored = GameScript.new()
@@ -77,5 +85,15 @@ func run(check: Callable) -> void:
 	restored.allowed_checkpoints = allowed.duplicate(true)
 	check.call(restored.restart_checkpoint() == OK and restored.snapshot() == updated, "Game restores across instance")
 	check.call(not restored.record_incident(valid.events[0]), "Game retains deduplication after restart")
+	check.call(restored.complete_chapter() == OK and restored.snapshot().chapter_id == 2, "Game advances to chapter 2 start")
+	check.call(restored.complete_chapter() == OK and restored.snapshot().chapter_id == 3, "Game advances to chapter 3 start")
+	check.call(restored.complete_chapter() == OK and restored.snapshot().completed, "Game persists final completion")
+	check.call(restored.complete_chapter() != OK, "Game does not complete twice")
+	var before: Dictionary = restored.snapshot()
+	file = FileAccess.open(path, FileAccess.WRITE)
+	if file != null:
+		file.store_string("{ invalid")
+		file.close()
+	check.call(restored.restart_checkpoint() != OK and restored.snapshot() == before, "Failed load preserves live state")
 	restored.free()
 	check.call(store.clear_checkpoint(path) == OK, "Save test cleanup")
