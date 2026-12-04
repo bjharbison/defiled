@@ -18,12 +18,12 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 
 ## M1 Feel the Drift (checkpoint CP1)
 
-- [ ] M1-1 [F] Greybox test corridor design and the "feel" spec: Drift list sway, stairwell stagger, the pulse (audio + rumble), ventilation and hum layers. Specs for M1-2 to M1-6.
+- [x] M1-1 [F] Greybox test corridor design and the "feel" spec: Drift list sway, stairwell stagger, the pulse (audio + rumble), ventilation and hum layers. Specs for M1-2 to M1-6. (2026-12-04, 290854c)
 - [ ] M1-2 [O] First-person controller: walk, slow walk, sprint (noise), crouch, lean, interact, hold-to-act, head bob, Drift sway with reduce-motion option. (spec: yes)
-- [ ] M1-3 [O] `levels/test_corridor/`: Lower Ring greybox from CC0 space-base kit pieces with a stairwell (handrails both sides), a crawlway and a hab door; `world/drift_zone.gd`.
-- [ ] M1-4 [O] Audio director and generated station soundscape: recycled-air hiss, conduit ticks, far clangs, the pulse, the idol's layered flute tones (synthesized), ducking.
-- [ ] M1-5 [O] Lighting look: amber night-cycle strips, emergency red, guttering strip shader, light-change post-process (stutter, depth shift); Deck and PC values; early micro-fixture validating opaque cuts and invisible idol repositioning.
-- [ ] M1-6 [O] Subtitles and prompt UI (amber-on-black terminal style, 22 px minimum at 1280x800).
+- [ ] M1-3 [O] `levels/test_corridor/`: Lower Ring greybox from CC0 space-base kit pieces with a stairwell (handrails both sides), a crawlway and a hab door; `world/drift_zone.gd`. (spec: yes)
+- [ ] M1-4 [O] Audio director and generated station soundscape: recycled-air hiss, conduit ticks, far clangs, the pulse, the idol's layered flute tones (synthesized), ducking. (spec: yes)
+- [ ] M1-5 [O] Lighting look: amber night-cycle strips, emergency red, guttering strip shader, light-change post-process (stutter, depth shift); Deck and PC values; early micro-fixture validating opaque cuts and invisible idol repositioning. (spec: yes)
+- [ ] M1-6 [O] Subtitles and prompt UI (amber-on-black terminal style, 22 px minimum at 1280x800). (spec: yes)
 - [ ] M1-7 [O-free] Bot player v1: follow a level's waypoint path headless, trigger interactions, exit non-zero on stall. `--bot --level=NAME`.
 - [ ] M1-8 [O-free] Checkpoint CP1: export, release `demo-cp1` (walk the test corridor on the Deck).
 
