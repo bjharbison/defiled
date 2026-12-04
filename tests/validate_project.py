@@ -14,7 +14,9 @@ ASSET_PATH = re.compile(r'res://[^"\x27\n]+\.(?:glb|gltf|obj|fbx|blend|dae|mesh|
 def check_script(relative, source):
     errors = []
     # Ignore string/comment contents for code-only checks; preserve line count.
-    code = TOKEN.sub(lambda m: "\n" * m.group().count("\n") + " ", source)
+    # Keep a non-whitespace marker where a string starts; a leading quoted key
+    # is code, not indentation. Blank comments and multiline string interiors.
+    code = TOKEN.sub(lambda m: ("" if m.group().startswith("#") else "S") + "\n" * m.group().count("\n"), source)
     for number, line in enumerate(code.splitlines(), 1):
         if line.strip() and " " in re.match(r'^[ \t]*', line).group():
             errors.append(f"{relative}:{number}: use tabs for indentation")
