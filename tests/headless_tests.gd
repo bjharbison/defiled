@@ -32,6 +32,7 @@ func _scan_scenes(directory: String) -> void:
 		_scan_scenes(directory.path_join(child))
 
 func _run() -> void:
+	preload("res://tests/test_save.gd").new().run(_check)
 	_check(Engine.get_version_info()["major"] == 4 and Engine.get_version_info()["minor"] == 4 and Engine.get_version_info()["patch"] == 1, "Expected Godot 4.4.1")
 	_check(ProjectSettings.get_setting("display/window/size/viewport_width") == 1280, "Viewport width")
 	_check(ProjectSettings.get_setting("display/window/size/viewport_height") == 800, "Viewport height")
