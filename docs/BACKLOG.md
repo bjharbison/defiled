@@ -30,10 +30,10 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 ## M2 Horror systems
 
 - [x] M2-1 [F] Horror systems design: notice model and numbers, the stills presenter (data format for sequences, capture of actor poses, timing, audio), missing time, the idol stalker's director and mover rules. Tests for each written as specs. Specs for M2-3 to M2-9. (2026-12-04, 4818551)
-- [ ] M2-2 [F] The idol: two static flat-topped black cylindrical states, faint worn inscriptions, exact dimensions and visibility-gated position/scale changes per `docs/IDOL_ART_DIRECTION_LOCK.md`. Winged concept reserve only.
+- [ ] M2-2 [F] The idol asset design (`docs/specs/M2-2.md`; implementation and visual verification in M2-5): two static flat-topped black cylindrical states, faint worn inscriptions, exact dimensions and visibility-gated position/scale changes per `docs/IDOL_ART_DIRECTION_LOCK.md`. Winged concept reserve only.
 - [ ] M2-3 [O] Notice system (vision cone, light sampling, noise, eye contact) with tests; NPC routines v1 (idle, walk path, work). (spec: yes)
 - [ ] M2-4 [O] Light-change build-up driven by notice value. (spec: yes)
-- [ ] M2-5 [O] Stills presenter: pause simulation, play a sequence, black-frame cuts, silence, restore with the sting. Test fixture sequence in the test corridor; normal and non-flashing opaque-cut modes. (spec: yes)
+- [ ] M2-5 [O] Production pillar assets and asset acceptance tests per M2-2; stills presenter: pause simulation, play a sequence, black-frame cuts, silence, restore with the sting. Test fixture sequence in the test corridor; normal and non-flashing opaque-cut modes. (spec: yes)
 - [ ] M2-6 [O] Missing time: cut, resume point, chrono, event log; body count in `Game`. (spec: yes)
 - [ ] M2-7 [O] Inspect, notebook and deduction (data-driven clues) with tests. (spec: yes)
 - [ ] M2-8 [O] Hiding (locker, under bunk, hold breath) and flashlight with stutter. (spec: yes)
