@@ -1,0 +1,23 @@
+; Engine configuration file.
+; Godot 4.4.1 stable is required by tools/run_tests.sh.
+config_version=5
+
+[application]
+config/name="I Am The Defiled"
+run/main_scene="res://core/bootstrap.tscn"
+config/features=PackedStringArray("4.4", "Forward Plus")
+
+[autoload]
+Game="*res://core/game.gd"
+Settings="*res://core/settings.gd"
+Audio="*res://audio/audio_director.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
