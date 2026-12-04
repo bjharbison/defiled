@@ -5,6 +5,14 @@ const Menu = preload("res://ui/settings_menu.tscn")
 const Deck = preload("res://core/presets/deck.tres")
 const PC = preload("res://core/presets/pc.tres")
 
+func _pad(root: Window, button: JoyButton) -> void:
+	for down in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = down
+		root.push_input(event, true)
+		await root.get_tree().process_frame
+
 func run(check: Callable, root: Window) -> void:
 	var store = Store.new()
 	var path := "user://m0_5_test.cfg"
@@ -52,9 +60,36 @@ func run(check: Callable, root: Window) -> void:
 	menu.controls[0].grab_focus()
 	check.call(root.gui_get_focus_owner() == menu.controls[0], "First control can focus")
 	check.call(menu.controls[0].find_next_valid_focus() != null, "Keyboard focus can advance")
+	await root.get_tree().process_frame
+	await root.get_tree().process_frame
+	var backs: Array[bool] = []
+	menu.back_requested.connect(func() -> void: backs.append(true))
+	await _pad(root, JOY_BUTTON_DPAD_DOWN)
+	check.call(root.gui_get_focus_owner() == menu.controls[1], "D-pad down navigates to sensitivity")
+	check.call(menu._prompt.text.contains("A: change"), "Joypad event switches prompt")
+	store.set_value(&"sensitivity", 1.0)
+	await _pad(root, JOY_BUTTON_DPAD_RIGHT)
+	check.call(is_equal_approx(store.get_value(&"sensitivity"), 1.1), "D-pad right adjusts focused value")
+	await _pad(root, JOY_BUTTON_DPAD_LEFT)
+	check.call(is_equal_approx(store.get_value(&"sensitivity"), 1.0), "D-pad left adjusts focused value")
+	await _pad(root, JOY_BUTTON_DPAD_UP)
+	check.call(root.gui_get_focus_owner() == menu.controls[0], "D-pad up returns focus")
+	await _pad(root, JOY_BUTTON_A)
+	check.call(store.get_value(&"quality") == "pc", "Joypad A activates focused setting")
+	await _pad(root, JOY_BUTTON_B)
+	check.call(backs.size() == 1, "Joypad B requests back exactly once")
+	var keyboard := InputEventKey.new()
+	keyboard.keycode = KEY_SHIFT
+	keyboard.pressed = true
+	root.push_input(keyboard, true)
+	check.call(menu._prompt.text.contains("Enter: change"), "Keyboard event restores keyboard prompt")
+	keyboard = InputEventKey.new()
+	keyboard.keycode = KEY_SHIFT
+	root.push_input(keyboard, true)
+	check.call(menu._prompt.get_global_rect().end.y <= 800.0 and menu._status.get_global_rect().end.y <= 800.0, "Bottom text fits Deck viewport")
 	menu.free()
 	store.free()
 	restored.free()
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(path + ".menu")
-	print("Settings validation, persistence, presets and menu focus checks executed.")
+	print("Settings validation, persistence, presets and joypad menu event checks executed.")
