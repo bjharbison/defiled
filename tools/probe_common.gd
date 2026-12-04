@@ -53,22 +53,13 @@ static func light_counts(node: Node) -> Vector2i:
 
 static func make_report(fixture: String, renderer: String, headless: bool, samples: Array[float], draw_calls: Variant, visible_instances: Variant, lights: int, shadow_lights: int) -> Dictionary:
 	var summary := summarize(samples)
-	var notes := [
-		"Monotonic process-frame intervals, after 60 warmup frames; not GPU frame time.",
-		"Visible instances is the renderer's visible-pass rendered-object count, not a unique mesh count.",
-		"Lights and shadow_lights count authored Light3D nodes, not visible or active render lights.",
-		"Deck hardware performance remains UNKNOWN."
-	]
+	var notes := []
+	notes.append("Monotonic process-frame intervals, after 60 warmup frames; not GPU frame time.")
+	notes.append("Visible instances is the renderer's visible-pass rendered-object count, not a unique mesh count.")
+	notes.append("Lights and shadow_lights count authored Light3D nodes, not visible or active render lights.")
+	notes.append("Deck hardware performance remains UNKNOWN.")
 	if headless:
 		notes.append("Headless CPU proxy only; rendering counters unavailable (null).")
 	else:
 		notes.append("Counters are from the last sampled visible pass; renderer/driver may be software.")
-	return {
-		"schema": 1, "fixture": fixture, "renderer": renderer,
-		"headless": headless, "frames": samples.size(),
-		"mean_ms": summary.mean_ms, "p95_ms": summary.p95_ms,
-		"draw_calls": draw_calls, "visible_instances": visible_instances,
-		"lights": lights, "shadow_lights": shadow_lights,
-		"platform": OS.get_name(), "driver": RenderingServer.get_current_rendering_driver_name(),
-		"notes": notes,
-	}
+	return {"schema": 1, "fixture": fixture, "renderer": renderer, "headless": headless, "frames": samples.size(), "mean_ms": summary.mean_ms, "p95_ms": summary.p95_ms, "draw_calls": draw_calls, "visible_instances": visible_instances, "lights": lights, "shadow_lights": shadow_lights, "platform": OS.get_name(), "driver": RenderingServer.get_current_rendering_driver_name(), "notes": notes,}
