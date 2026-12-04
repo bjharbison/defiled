@@ -43,6 +43,7 @@ func _run() -> void:
 		_check(root.has_node(NodePath(singleton)), "Missing autoload: " + singleton)
 	InputTests.new().run(_check)
 	ToolsTests.new().run(_check)
+	preload("res://tests/test_save.gd").new().run(_check)
 	_scan_scenes("res://")
 	_check(scene_count > 0, "No scenes instantiated")
 	if failures.is_empty():
