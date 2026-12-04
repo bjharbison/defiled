@@ -13,7 +13,7 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 - [x] M0-3 [O] Input map, gamepad first (Deck layout): move, look, crouch, lean L/R, interact, hold-act, flashlight, notebook, pause; glyph switching on last-used device; keyboard and mouse fallback. (spec: yes) (2026-12-04, 15fe091)
 - [x] M0-4 [O] `tools/screenshot.gd` fixtures and `tools/perf_probe.gd`; `docs/PERF.md` with budgets for the Deck preset. (spec: yes) (2026-12-04, fc1ead9)
 - [ ] M0-5 [O] Settings and quality presets as data (Deck, PC) with a settings menu: sensitivity, invert Y, subtitle size, volumes, reduce motion, reduced-flash/non-flashing mode; saved to `user://settings.cfg`. (spec: yes)
-- [ ] M0-6 [O] Save: chapter checkpoints, atomic write, versioned format, tests. (spec: yes)
+- [x] M0-6 [O] Save: chapter checkpoints, atomic write, versioned format, tests. (spec: yes) (2026-12-04, 2324e20)
 - [ ] M0-7 [O-free] Export presets for Linux x86_64 and Windows x86_64 and `docs/INSTALL.md` (PC; Steam Deck as non-Steam game, recommended controller layout).
 
 ## M1 Feel the Drift (checkpoint CP1)
