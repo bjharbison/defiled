@@ -18,7 +18,7 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 
 ## M1 Feel the Drift (checkpoint CP1)
 
-- [ ] M1-1 [F] Greybox test corridor design and the "feel" spec: Drift list sway, stairwell stagger, the pulse (audio + rumble), ventilation and hum layers. Specs for M1-2 to M1-6.
+- [x] M1-1 [F] Greybox test corridor design and the "feel" spec: Drift list sway, stairwell stagger, the pulse (audio + rumble), ventilation and hum layers. Specs for M1-2 to M1-6. (2026-12-04, 290854c)
 - [ ] M1-2 [O] First-person controller: walk, slow walk, sprint (noise), crouch, lean, interact, hold-to-act, head bob, Drift sway with reduce-motion option. (spec: yes)
 - [ ] M1-3 [O] `levels/test_corridor/`: Lower Ring greybox from CC0 space-base kit pieces with a stairwell (handrails both sides), a crawlway and a hab door; `world/drift_zone.gd`. (spec: yes)
 - [ ] M1-4 [O] Audio director and generated station soundscape: recycled-air hiss, conduit ticks, far clangs, the pulse, the idol's layered flute tones (synthesized), ducking. (spec: yes)
