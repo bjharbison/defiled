@@ -1,6 +1,7 @@
 extends SceneTree
 
 const InputTests = preload("res://tests/test_input.gd")
+const ToolsTests = preload("res://tests/test_tools.gd")
 
 var failures: Array[String] = []
 var scene_count: int = 0
@@ -32,7 +33,6 @@ func _scan_scenes(directory: String) -> void:
 		_scan_scenes(directory.path_join(child))
 
 func _run() -> void:
-	preload("res://tests/test_save.gd").new().run(_check)
 	_check(Engine.get_version_info()["major"] == 4 and Engine.get_version_info()["minor"] == 4 and Engine.get_version_info()["patch"] == 1, "Expected Godot 4.4.1")
 	_check(ProjectSettings.get_setting("display/window/size/viewport_width") == 1280, "Viewport width")
 	_check(ProjectSettings.get_setting("display/window/size/viewport_height") == 800, "Viewport height")
@@ -42,6 +42,8 @@ func _run() -> void:
 	for singleton in ["Game", "Settings", "Audio"]:
 		_check(root.has_node(NodePath(singleton)), "Missing autoload: " + singleton)
 	InputTests.new().run(_check)
+	ToolsTests.new().run(_check)
+	preload("res://tests/test_save.gd").new().run(_check)
 	_scan_scenes("res://")
 	_check(scene_count > 0, "No scenes instantiated")
 	if failures.is_empty():
