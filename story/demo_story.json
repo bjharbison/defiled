@@ -1,0 +1,880 @@
+{
+  "version": 1,
+  "attribution": "Adapted from I Am The Defiled by A. H. Silas; authorized private demo development. Original game text except short approved signature lines.",
+  "strings": {
+    "title": {
+      "speaker": "",
+      "text": "I Am The Defiled"
+    },
+    "new_run": {
+      "speaker": "",
+      "text": "New game"
+    },
+    "continue_run": {
+      "speaker": "",
+      "text": "Continue"
+    },
+    "settings": {
+      "speaker": "",
+      "text": "Settings"
+    },
+    "quit": {
+      "speaker": "",
+      "text": "Quit"
+    },
+    "back": {
+      "speaker": "",
+      "text": "Back"
+    },
+    "resume": {
+      "speaker": "",
+      "text": "Resume"
+    },
+    "restart": {
+      "speaker": "",
+      "text": "Restart checkpoint"
+    },
+    "title_return": {
+      "speaker": "",
+      "text": "Return to title"
+    },
+    "confirm": {
+      "speaker": "",
+      "text": "Confirm"
+    },
+    "cancel": {
+      "speaker": "",
+      "text": "Cancel"
+    },
+    "overwrite": {
+      "speaker": "",
+      "text": "Start over? This replaces your checkpoint."
+    },
+    "restart_confirm": {
+      "speaker": "",
+      "text": "Return to the last checkpoint?"
+    },
+    "title_confirm": {
+      "speaker": "",
+      "text": "Return to title? Unsaved progress is lost."
+    },
+    "quit_confirm": {
+      "speaker": "",
+      "text": "Quit game? Unsaved progress is lost."
+    },
+    "continue_error": {
+      "speaker": "",
+      "text": "Checkpoint unavailable."
+    },
+    "save_error": {
+      "speaker": "",
+      "text": "Checkpoint could not be saved. Retry or return to title."
+    },
+    "retry": {
+      "speaker": "",
+      "text": "Retry"
+    },
+    "loading": {
+      "speaker": "",
+      "text": "Loading…"
+    },
+    "pause": {
+      "speaker": "",
+      "text": "Paused"
+    },
+    "objective": {
+      "speaker": "",
+      "text": "Objective"
+    },
+    "notebook": {
+      "speaker": "",
+      "text": "Notebook"
+    },
+    "inspect": {
+      "speaker": "",
+      "text": "Inspect"
+    },
+    "hold": {
+      "speaker": "",
+      "text": "Hold"
+    },
+    "toggle_start": {
+      "speaker": "",
+      "text": "Start"
+    },
+    "toggle_cancel": {
+      "speaker": "",
+      "text": "Cancel"
+    },
+    "collected": {
+      "speaker": "",
+      "text": "Evidence recorded"
+    },
+    "deduce": {
+      "speaker": "",
+      "text": "Link evidence"
+    },
+    "select": {
+      "speaker": "",
+      "text": "Select evidence"
+    },
+    "submit": {
+      "speaker": "",
+      "text": "Submit links"
+    },
+    "linked": {
+      "speaker": "",
+      "text": "Link accepted"
+    },
+    "missing_clues": {
+      "speaker": "",
+      "text": "Record all seven clues first."
+    },
+    "link_again": {
+      "speaker": "",
+      "text": "Try another link."
+    },
+    "clue_count": {
+      "speaker": "",
+      "text": "Evidence: {collected} / 7"
+    },
+    "empty_notebook": {
+      "speaker": "",
+      "text": "No evidence recorded."
+    },
+    "danger": {
+      "speaker": "",
+      "text": "The light changes"
+    },
+    "pulse": {
+      "speaker": "",
+      "text": "[Low mechanical pulse]"
+    },
+    "clang": {
+      "speaker": "",
+      "text": "[Distant metal clang]"
+    },
+    "vent": {
+      "speaker": "",
+      "text": "[Ventilation hum]"
+    },
+    "flute": {
+      "speaker": "",
+      "text": "[Thin, discordant tones]"
+    },
+    "silence": {
+      "speaker": "",
+      "text": "[Sound cuts out]"
+    },
+    "sting": {
+      "speaker": "",
+      "text": "[Sound returns abruptly]"
+    },
+    "lost_time": {
+      "speaker": "",
+      "text": "Lost time: {minutes} min"
+    },
+    "chrono": {
+      "speaker": "",
+      "text": "Station time: {time}"
+    },
+    "hide": {
+      "speaker": "",
+      "text": "Hide"
+    },
+    "leave_hide": {
+      "speaker": "",
+      "text": "Leave hiding place"
+    },
+    "hold_breath": {
+      "speaker": "",
+      "text": "Hold breath"
+    },
+    "release_breath": {
+      "speaker": "",
+      "text": "Breathe"
+    },
+    "breath": {
+      "speaker": "",
+      "text": "Breath: {percent}%"
+    },
+    "flashlight": {
+      "speaker": "",
+      "text": "Flashlight"
+    },
+    "seal": {
+      "speaker": "",
+      "text": "Seal hatch"
+    },
+    "seal_progress": {
+      "speaker": "",
+      "text": "Seal: {percent}%"
+    },
+    "threat_near": {
+      "speaker": "",
+      "text": "Something is close"
+    },
+    "caught": {
+      "speaker": "",
+      "text": "The light changes. Try again."
+    },
+    "chapter1": {
+      "speaker": "",
+      "text": "Chapter 1 — Ship's Night"
+    },
+    "chapter2": {
+      "speaker": "",
+      "text": "Chapter 2 — The Spur"
+    },
+    "chapter3": {
+      "speaker": "",
+      "text": "Chapter 3 — The Dormitory"
+    },
+    "cole_role": {
+      "speaker": "",
+      "text": "Cole · Lower Ring"
+    },
+    "ruiz_spur_role": {
+      "speaker": "",
+      "text": "Detective Ruiz · Recycling plant"
+    },
+    "ruiz_dorm_role": {
+      "speaker": "",
+      "text": "Detective Ruiz · Lower Ring"
+    },
+    "ch1_goal": {
+      "speaker": "",
+      "text": "Get back to your bunk."
+    },
+    "ch1_side": {
+      "speaker": "",
+      "text": "Keep out of sight."
+    },
+    "ch1_crawl": {
+      "speaker": "",
+      "text": "Use the service crawlway."
+    },
+    "ch1_panel": {
+      "speaker": "",
+      "text": "Open service hatch"
+    },
+    "ch1_npc_1": {
+      "speaker": "Dockhand",
+      "text": "Long shift?"
+    },
+    "ch1_npc_2": {
+      "speaker": "Worker",
+      "text": "Keep the aisle clear."
+    },
+    "ch1_npc_3": {
+      "speaker": "Worker",
+      "text": "Night crew only."
+    },
+    "ch1_notice": {
+      "speaker": "",
+      "text": "Someone has noticed you."
+    },
+    "ch1_resume": {
+      "speaker": "Cole",
+      "text": "How did I get here?"
+    },
+    "ch1_bay": {
+      "speaker": "",
+      "text": "Maintenance · Spur Nine"
+    },
+    "ch1_nod": {
+      "speaker": "Dockhand",
+      "text": "Evening."
+    },
+    "ch1_idol_1": {
+      "speaker": "Unknown",
+      "text": "I am the defiled"
+    },
+    "ch1_idol_2": {
+      "speaker": "Unknown",
+      "text": "Isn't this what you wanted"
+    },
+    "ch1_finish": {
+      "speaker": "",
+      "text": "Return to your bunk."
+    },
+    "ch2_goal": {
+      "speaker": "",
+      "text": "Examine the access spur."
+    },
+    "ch2_arrival": {
+      "speaker": "Alvarez",
+      "text": "Gang thing"
+    },
+    "ch2_ruiz": {
+      "speaker": "Ruiz",
+      "text": "Let's see what the evidence says."
+    },
+    "ch2_clues_goal": {
+      "speaker": "",
+      "text": "Record seven pieces of evidence."
+    },
+    "ch2_deduce_goal": {
+      "speaker": "",
+      "text": "Link the evidence in your notebook."
+    },
+    "ch2_retry": {
+      "speaker": "Alvarez",
+      "text": "Gang thing. What else have we got?"
+    },
+    "ch2_name": {
+      "speaker": "Ruiz",
+      "text": "Cole. I'll start there."
+    },
+    "ch2_close": {
+      "speaker": "",
+      "text": "Person of interest: Cole"
+    },
+    "ch3_goal": {
+      "speaker": "",
+      "text": "Speak with Cole."
+    },
+    "ch3_cole_1": {
+      "speaker": "Cole",
+      "text": "People near me keep dying."
+    },
+    "ch3_ruiz_1": {
+      "speaker": "Ruiz",
+      "text": "I'm not here to make an arrest."
+    },
+    "ch3_cole_2": {
+      "speaker": "Cole",
+      "text": "I threw it out an airlock. It came back."
+    },
+    "ch3_ruiz_2": {
+      "speaker": "Ruiz",
+      "text": "We'll find somewhere safe."
+    },
+    "ch3_alvarez_1": {
+      "speaker": "Alvarez",
+      "text": "Ellen, what's our plan?"
+    },
+    "ch3_ruiz_3": {
+      "speaker": "Ruiz",
+      "text": "We stay with him for now."
+    },
+    "ch3_cycle_1": {
+      "speaker": "",
+      "text": "One cycle later"
+    },
+    "ch3_cycle_2": {
+      "speaker": "",
+      "text": "Second cycle ends"
+    },
+    "ch3_alvarez_2": {
+      "speaker": "Alvarez",
+      "text": "Maybe it's over."
+    },
+    "ch3_cole_3": {
+      "speaker": "Cole",
+      "text": "It doesn't need a reason."
+    },
+    "ch3_alvarez_3": {
+      "speaker": "Alvarez",
+      "text": "Cole!"
+    },
+    "ch3_jammed": {
+      "speaker": "",
+      "text": "Hatch jammed. Find another way out."
+    },
+    "ch3_escape": {
+      "speaker": "",
+      "text": "Reach the manual seal hatch."
+    },
+    "ch3_seal_goal": {
+      "speaker": "",
+      "text": "Hold the manual seal until it locks."
+    },
+    "ch3_idol_1": {
+      "speaker": "Unknown",
+      "text": "I am the defiled"
+    },
+    "ch3_idol_2": {
+      "speaker": "Unknown",
+      "text": "Isn't this what you wanted"
+    },
+    "ch3_safe": {
+      "speaker": "",
+      "text": "Hatch sealed"
+    },
+    "end_manifest": {
+      "speaker": "",
+      "text": "Evidence release manifest"
+    },
+    "end_item": {
+      "speaker": "",
+      "text": "Black idol, decorative, provenance unknown"
+    },
+    "end_status": {
+      "speaker": "",
+      "text": "Unclaimed salvage · Released as-is"
+    },
+    "end_hauler": {
+      "speaker": "",
+      "text": "Departure confirmed"
+    },
+    "end_notice": {
+      "speaker": "",
+      "text": "You were noticed {noticed} times."
+    },
+    "end_deaths": {
+      "speaker": "",
+      "text": "{deaths} people are dead."
+    },
+    "end_scripted": {
+      "speaker": "",
+      "text": "Maintenance bay: 4 fatalities (scripted)."
+    },
+    "end_demo": {
+      "speaker": "",
+      "text": "End of demo"
+    },
+    "credits": {
+      "speaker": "",
+      "text": "Based on I Am The Defiled by A. H. Silas"
+    },
+    "end_return": {
+      "speaker": "",
+      "text": "Return to title"
+    }
+  },
+  "chapters": [
+    {
+      "id": 1,
+      "title": "chapter1",
+      "role": "cole_role",
+      "start_checkpoint": "ch1_start",
+      "target_minutes": 8,
+      "beats": [
+        {
+          "id": "ch1_entry",
+          "trigger": "chapter_start",
+          "line_ids": [
+            "ch1_goal",
+            "pulse",
+            "vent"
+          ]
+        },
+        {
+          "id": "ch1_concourse",
+          "trigger": "enter_concourse",
+          "line_ids": [
+            "ch1_side"
+          ]
+        },
+        {
+          "id": "ch1_service",
+          "trigger": "enter_service_route",
+          "line_ids": [
+            "ch1_crawl",
+            "ch1_panel"
+          ]
+        },
+        {
+          "id": "ch1_incident",
+          "trigger": "notice_threshold",
+          "line_ids": [
+            "ch1_notice",
+            "danger",
+            "silence",
+            "flute",
+            "sting",
+            "lost_time",
+            "chrono",
+            "ch1_resume"
+          ],
+          "repeat": "once_per_unique_npc",
+          "sequence": "ch1_incidental",
+          "ledger_kind": "notice",
+          "deaths": 1,
+          "resume_minutes_default": 5
+        },
+        {
+          "id": "ch1_finale",
+          "trigger": "enter_bay_threshold",
+          "line_ids": [
+            "ch1_bay",
+            "ch1_nod"
+          ],
+          "repeat": "once_per_attempt",
+          "sequence": "ch1_bay_four",
+          "ledger_id": "ch1_bay_finale",
+          "ledger_kind": "scripted",
+          "deaths": 4,
+          "minutes": 0
+        },
+        {
+          "id": "ch1_exit",
+          "trigger": "finale_restored",
+          "line_ids": [
+            "ch1_finish"
+          ],
+          "complete_on": "authored_safe_exit"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "chapter2",
+      "role": "ruiz_spur_role",
+      "start_checkpoint": "ch2_start",
+      "target_minutes": 6,
+      "beats": [
+        {
+          "id": "ch2_entry",
+          "trigger": "chapter_start",
+          "line_ids": [
+            "ch2_goal",
+            "ch2_arrival",
+            "ch2_ruiz",
+            "ch2_clues_goal"
+          ]
+        },
+        {
+          "id": "ch2_inspect",
+          "trigger": "unique_inspect",
+          "line_ids": [
+            "collected",
+            "clue_count"
+          ]
+        },
+        {
+          "id": "ch2_unease",
+          "trigger": "first_ceiling_inspect",
+          "line_ids": [
+            "danger",
+            "vent"
+          ],
+          "lethal": false,
+          "repeat": "once_per_attempt"
+        },
+        {
+          "id": "ch2_link",
+          "trigger": "all_seven_clues",
+          "line_ids": [
+            "ch2_deduce_goal"
+          ]
+        },
+        {
+          "id": "ch2_wrong",
+          "trigger": "deduction_rejected",
+          "line_ids": [
+            "ch2_retry",
+            "link_again"
+          ]
+        },
+        {
+          "id": "ch2_finish",
+          "trigger": "both_links_accepted",
+          "line_ids": [
+            "ch2_name",
+            "ch2_close"
+          ],
+          "complete_on": "notebook_close_after_name"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "chapter3",
+      "role": "ruiz_dorm_role",
+      "start_checkpoint": "ch3_start",
+      "target_minutes": 6,
+      "beats": [
+        {
+          "id": "ch3_entry",
+          "trigger": "chapter_start",
+          "line_ids": [
+            "ch3_goal"
+          ]
+        },
+        {
+          "id": "ch3_talk",
+          "trigger": "interact_cole",
+          "line_ids": [
+            "ch3_cole_1",
+            "ch3_ruiz_1",
+            "ch3_cole_2",
+            "ch3_ruiz_2",
+            "ch3_alvarez_1",
+            "ch3_ruiz_3"
+          ]
+        },
+        {
+          "id": "ch3_wait",
+          "trigger": "dialogue_finished",
+          "line_ids": [
+            "ch3_cycle_1",
+            "ch3_cycle_2",
+            "ch3_alvarez_2",
+            "ch3_cole_3"
+          ],
+          "transition": "opaque_fade"
+        },
+        {
+          "id": "ch3_take",
+          "trigger": "setup_finished",
+          "line_ids": [
+            "danger",
+            "silence",
+            "flute"
+          ],
+          "sequence": "ch3_take",
+          "ledger_id": "ch3_dorm_take",
+          "ledger_kind": "scripted",
+          "deaths": 2,
+          "minutes": 0
+        },
+        {
+          "id": "ch3_jam",
+          "trigger": "take_restored",
+          "line_ids": [
+            "ch3_jammed",
+            "ch3_escape"
+          ],
+          "activate_chase": true
+        },
+        {
+          "id": "ch3_catch",
+          "trigger": "catch_arbiter",
+          "line_ids": [
+            "caught"
+          ],
+          "sequence": "ch3_caught",
+          "restart": "ch3_start",
+          "ledger": false
+        },
+        {
+          "id": "ch3_seal",
+          "trigger": "enter_exit_range",
+          "line_ids": [
+            "ch3_seal_goal",
+            "seal",
+            "seal_progress"
+          ]
+        },
+        {
+          "id": "ch3_end",
+          "trigger": "seal_committed",
+          "line_ids": [
+            "ch3_safe",
+            "flute",
+            "ch3_idol_1",
+            "ch3_idol_2"
+          ],
+          "stop_chase": true,
+          "complete_on": "final_caption_finished"
+        }
+      ]
+    }
+  ],
+  "clues": [
+    {
+      "id": "chain",
+      "title": "Chain and mag-bolt",
+      "description": "A restraint chain hangs from an old loader mount. Someone was held here.",
+      "source_ref": "Ch2 pp.8,12",
+      "terminal_text": "A chain, open on the deck. No cargo use apparent."
+    },
+    {
+      "id": "wound_pattern",
+      "title": "Scene report",
+      "description": "Four fatalities. No recovered tool accounts for the pattern.",
+      "source_ref": "Ch2 pp.13–14",
+      "terminal_text": "Injury-pattern summary; no images of injuries."
+    },
+    {
+      "id": "no_defense",
+      "title": "Defensive injuries",
+      "description": "Three of the four show no evidence of trying to defend themselves. Later screening found no sedatives.",
+      "source_ref": "Ch2 p.13; Ch4 p.20",
+      "terminal_text": "Toxicology: negative for sedatives and paralytics."
+    },
+    {
+      "id": "ceiling_strip",
+      "title": "Ceiling strip",
+      "description": "The last working strip was flagged for irregular output.",
+      "source_ref": "Ch2 pp.9,13",
+      "terminal_text": "Maintenance flag: irregular output."
+    },
+    {
+      "id": "camera_gap_19",
+      "title": "Camera gap",
+      "description": "All feeds on the spur omit the same nineteen minutes. No obvious splice.",
+      "source_ref": "Ch2 pp.13–14",
+      "terminal_text": "SPUR FEEDS: 00:19:00 missing. Resumed; no visible splice."
+    },
+    {
+      "id": "bag_foam",
+      "title": "Empty duffel",
+      "description": "Padding retains a narrow impression. Whatever it held is missing.",
+      "source_ref": "Ch2 pp.12,14",
+      "terminal_text": "Empty duffel; indentation in crate padding."
+    },
+    {
+      "id": "withdrawn_complaint",
+      "title": "Withdrawn complaint",
+      "description": "Cole, Mid Ring trader, filed a harassment complaint against Denny's crew eighteen months ago. Withdrawn.",
+      "source_ref": "Ch4 pp.22–23",
+      "terminal_text": "COMPLAINANT: COLE. STATUS: WITHDRAWN. No further action."
+    }
+  ],
+  "deductions": [
+    {
+      "statement_id": "another_person",
+      "text": "Somebody else was in this room",
+      "accepted_sets": [
+        [
+          "chain",
+          "bag_foam"
+        ]
+      ],
+      "required": true
+    },
+    {
+      "statement_id": "cole_link",
+      "text": "He's the reason it happened",
+      "accepted_sets": [
+        [
+          "withdrawn_complaint",
+          "camera_gap_19",
+          "bag_foam"
+        ]
+      ],
+      "required": true
+    }
+  ],
+  "sequences": [
+    {
+      "id": "ch1_incidental",
+      "allow_camera_look": false,
+      "handoff_covered": true,
+      "frames": [
+        {
+          "id": "incident_before",
+          "idol_state": "absent",
+          "pose": "npc_present",
+          "subtitle_id": "silence"
+        },
+        {
+          "id": "incident_impossible",
+          "idol_state": "manifested",
+          "pose": "npc_occluded",
+          "subtitle_id": "flute"
+        },
+        {
+          "id": "incident_after",
+          "idol_state": "dormant",
+          "pose": "npc_absent",
+          "subtitle_id": "sting"
+        }
+      ]
+    },
+    {
+      "id": "ch1_bay_four",
+      "allow_camera_look": true,
+      "handoff_covered": false,
+      "frames": [
+        {
+          "id": "bay_1",
+          "idol_state": "absent",
+          "pose": "four_dockhands_seated",
+          "subtitle_id": "silence"
+        },
+        {
+          "id": "bay_2",
+          "idol_state": "manifested",
+          "pose": "one_chair_empty",
+          "subtitle_id": "flute"
+        },
+        {
+          "id": "bay_3",
+          "idol_state": "manifested",
+          "pose": "three_chairs_empty",
+          "subtitle_id": "ch1_idol_1"
+        },
+        {
+          "id": "bay_4",
+          "idol_state": "dormant",
+          "pose": "all_chairs_empty_cards_scattered",
+          "subtitle_id": "ch1_idol_2"
+        }
+      ]
+    },
+    {
+      "id": "ch3_take",
+      "allow_camera_look": false,
+      "handoff_covered": false,
+      "frames": [
+        {
+          "id": "dorm_1",
+          "idol_state": "dormant",
+          "pose": "cole_and_alvarez_present",
+          "subtitle_id": "silence"
+        },
+        {
+          "id": "dorm_2",
+          "idol_state": "manifested",
+          "pose": "cole_occluded",
+          "subtitle_id": "flute"
+        },
+        {
+          "id": "dorm_3",
+          "idol_state": "manifested",
+          "pose": "alvarez_reaching",
+          "subtitle_id": "ch3_alvarez_3"
+        },
+        {
+          "id": "dorm_4",
+          "idol_state": "manifested",
+          "pose": "both_out_of_frame",
+          "subtitle_id": "flute"
+        }
+      ]
+    },
+    {
+      "id": "ch3_caught",
+      "allow_camera_look": false,
+      "handoff_covered": true,
+      "frames": [
+        {
+          "id": "caught_1",
+          "idol_state": "manifested",
+          "pose": "ruiz_view_static",
+          "subtitle_id": "silence"
+        },
+        {
+          "id": "caught_2",
+          "idol_state": "absent",
+          "pose": "opaque_cutaway",
+          "subtitle_id": "caught"
+        }
+      ]
+    }
+  ],
+  "end_card": [
+    "end_manifest",
+    "end_item",
+    "end_status",
+    "end_hauler",
+    "end_notice",
+    "end_deaths",
+    "end_scripted",
+    "end_demo",
+    "credits",
+    "end_return"
+  ],
+  "format_tokens": {
+    "collected": "int 0..7",
+    "minutes": "nonnegative int",
+    "time": "HH:MM",
+    "percent": "int 0..100",
+    "noticed": "nonnegative int from Game.noticed_count",
+    "deaths": "nonnegative int from Game.incidental_deaths"
+  }
+}
