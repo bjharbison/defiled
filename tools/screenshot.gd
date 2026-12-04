@@ -40,8 +40,8 @@ func _run() -> void:
 		return
 	print("Captured ", opts.fixture, " at 1280x800 using ", RenderingServer.get_current_rendering_method(), ": ", opts.screenshot)
 	# Opt-in small preview for reviewing the synthetic fixture from private CI logs.
-	if OS.get_environment("DEFILED_CAPTURE_PREVIEW") == "1" and opts.fixture == "empty_corridor":
+	if OS.get_environment("DEFILED_CAPTURE_PREVIEW") == "1" and opts.fixture in ["empty_corridor", "settings_menu"]:
 		var preview := frame.duplicate() as Image
-		preview.resize(256, 160, Image.INTERPOLATE_BILINEAR)
+		preview.resize(640 if opts.fixture == "settings_menu" else 256, 400 if opts.fixture == "settings_menu" else 160, Image.INTERPOLATE_BILINEAR)
 		print("DEFILED_FIXTURE_PNG_BASE64=", Marshalls.raw_to_base64(preview.save_png_to_buffer()))
 	quit(0)

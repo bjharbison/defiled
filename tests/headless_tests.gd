@@ -2,6 +2,7 @@ extends SceneTree
 
 const InputTests = preload("res://tests/test_input.gd")
 const ToolsTests = preload("res://tests/test_tools.gd")
+const SettingsTests = preload("res://tests/test_settings.gd")
 
 var failures: Array[String] = []
 var scene_count: int = 0
@@ -43,6 +44,7 @@ func _run() -> void:
 		_check(root.has_node(NodePath(singleton)), "Missing autoload: " + singleton)
 	InputTests.new().run(_check)
 	ToolsTests.new().run(_check)
+	SettingsTests.new().run(_check, root)
 	_scan_scenes("res://")
 	_check(scene_count > 0, "No scenes instantiated")
 	if failures.is_empty():
