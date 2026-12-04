@@ -14,3 +14,6 @@ esac
 python3 tests/validate_project.py
 "$GODOT_BIN" --headless --path . --editor --import
 "$GODOT_BIN" --headless --path . --script res://tests/headless_tests.gd
+
+export GODOT_BIN
+bash tests/test_tools_cli.sh
