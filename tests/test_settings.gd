@@ -1,0 +1,60 @@
+extends RefCounted
+
+const Store = preload("res://core/settings.gd")
+const Menu = preload("res://ui/settings_menu.tscn")
+const Deck = preload("res://core/presets/deck.tres")
+const PC = preload("res://core/presets/pc.tres")
+
+func run(check: Callable, root: Window) -> void:
+	var store = Store.new()
+	var path := "user://m0_5_test.cfg"
+	DirAccess.remove_absolute(path)
+	check.call(store.get_value(&"flash_mode") == "none", "Non-flashing default")
+	check.call(store.get_value(&"subtitle_size") == 24, "Readable subtitle default")
+	var changed: Array[PackedStringArray] = []
+	store.settings_changed.connect(func(keys: PackedStringArray) -> void: changed.append(keys))
+	check.call(not store.set_value(&"unknown", 1), "Unknown key rejected")
+	check.call(not store.set_value(&"invert_y", 1), "Wrong type rejected")
+	check.call(store.set_value(&"sensitivity", 99.0) and store.get_value(&"sensitivity") == 3.0, "Sensitivity clamped")
+	check.call(store.set_value(&"subtitle_size", 1) and store.get_value(&"subtitle_size") == 22, "Subtitle floor")
+	var count := changed.size()
+	store.set_value(&"subtitle_size", 22)
+	check.call(changed.size() == count, "Unchanged setting emits no signal")
+	var copy: Dictionary = store.snapshot()
+	copy.flash_mode = "normal"
+	check.call(store.get_value(&"flash_mode") == "none", "Snapshot isolated")
+	check.call(store.save_to(path) == OK, "Settings saved")
+	var restored = Store.new()
+	check.call(restored.load_from(path) and restored.snapshot() == store.snapshot(), "Settings roundtrip")
+	var cfg := ConfigFile.new()
+	cfg.set_value("settings", "schema", 1)
+	cfg.set_value("settings", "master", -8.0)
+	cfg.set_value("settings", "vibration", "wrong")
+	cfg.save(path)
+	check.call(restored.load_from(path) and restored.get_value(&"master") == 0.0 and restored.get_value(&"vibration") == true, "Partial corrupt values fallback and clamp")
+	cfg.set_value("settings", "schema", 2)
+	cfg.save(path)
+	var before := FileAccess.get_file_as_string(path)
+	check.call(not restored.load_from(path), "Future schema rejected")
+	check.call(restored.save_to(path) != OK and FileAccess.get_file_as_string(path) == before, "Future file preserved")
+	check.call(restored.save_to("user://missing_m0_5_dir/test.cfg") != OK, "Write error reported")
+	check.call(is_equal_approx(Deck.render_scale, 0.85) and Deck.shadow_atlas_size == 1024 and Deck.fsr and not Deck.sdfgi and not Deck.volumetric_fog, "Deck preset")
+	check.call(PC.render_scale == 1.0 and PC.shadow_atlas_size == 2048 and not PC.fsr, "PC preset")
+	var menu = Menu.instantiate()
+	menu.store = store
+	menu.settings_path = path + ".menu"
+	root.add_child(menu)
+	check.call(menu.controls.size() == 13, "All settings plus reset/back present")
+	for index in range(menu.controls.size()):
+		var button: Button = menu.controls[index]
+		check.call(button.get_theme_font_size("font_size") >= 22 and button.focus_mode == Control.FOCUS_ALL, "Readable focusable control")
+		check.call(button.get_node(button.focus_neighbor_bottom) == menu.controls[(index + 1) % menu.controls.size()], "Explicit focus order")
+	menu.controls[0].grab_focus()
+	check.call(root.gui_get_focus_owner() == menu.controls[0], "First control can focus")
+	check.call(menu.controls[0].find_next_valid_focus() != null, "Keyboard focus can advance")
+	menu.free()
+	store.free()
+	restored.free()
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(path + ".menu")
+	print("Settings validation, persistence, presets and menu focus checks executed.")
