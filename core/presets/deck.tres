@@ -1,0 +1,9 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://core/quality_preset.gd" id="1"]
+[resource]
+script = ExtResource("1")
+render_scale = 0.85
+shadow_atlas_size = 1024
+sdfgi = false
+volumetric_fog = false
+fsr = true

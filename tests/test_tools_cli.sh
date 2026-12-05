@@ -49,4 +49,13 @@ PY
 if "${display[@]}" "$GODOT_BIN" --path . --rendering-method gl_compatibility --script res://tools/screenshot.gd -- --fixture=empty_corridor --screenshot="$tmp/missing/out.png"; then
   echo "Unwritable screenshot path incorrectly succeeded" >&2; exit 1
 fi
+DEFILED_CAPTURE_PREVIEW=1 "${display[@]}" "$GODOT_BIN" --path . --rendering-method gl_compatibility --script res://tools/screenshot.gd -- --fixture=settings_menu --screenshot="$tmp/settings.png"
+python3 - "$tmp/settings.png" <<'PY'
+import struct, sys
+with open(sys.argv[1], "rb") as f:
+    header = f.read(24)
+assert header[:8] == b"\x89PNG\r\n\x1a\n"
+assert struct.unpack(">II", header[16:24]) == (1280, 800)
+print("Settings fixture PNG header verified; visual QA pending.")
+PY
 echo "Capture/performance CLI checks passed."
