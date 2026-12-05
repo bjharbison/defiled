@@ -55,7 +55,7 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 ## M4 Polish and release
 
 - [x] M4-1 [F] Art and lighting pass plan per chapter; playtest-notes triage. (2026-12-05, 1115220)
-- [ ] M4-1a [F] Perceptual Anomalies design, specs and acceptance fixtures per `docs/PERCEPTUAL_ANOMALIES.md` (owner-approved demo scope).
+- [x] M4-1a [F] Perceptual Anomalies design, specs and acceptance fixtures per `docs/PERCEPTUAL_ANOMALIES.md` (owner-approved demo scope). (2026-12-05, 1a6ddae)
 - [ ] M4-1b [O] Perceptual Anomalies director, persistent Extras toggle, cosmetic cue presentation, generated assets/provenance and tests; (spec: yes).
 - [ ] M4-2 [O] Art pass Chapter 1. (spec: yes)
 - [ ] M4-3 [O] Art pass Chapters 2 and 3. (spec: yes)
