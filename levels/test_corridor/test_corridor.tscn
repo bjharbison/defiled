@@ -83,7 +83,7 @@ collision_mask = 2
 monitorable = false
 script = ExtResource("3")
 zone_id = &"entry"
-priority = 1
+selection_priority = 1
 roll_degrees = -1.0
 pulse_strength = 0.25
 
@@ -97,7 +97,7 @@ collision_mask = 2
 monitorable = false
 script = ExtResource("3")
 zone_id = &"stairs"
-priority = 2
+selection_priority = 2
 roll_degrees = -2.0
 pulse_strength = 0.65
 
@@ -111,7 +111,7 @@ collision_mask = 2
 monitorable = false
 script = ExtResource("3")
 zone_id = &"service"
-priority = 3
+selection_priority = 3
 roll_degrees = -2.0
 pulse_strength = 0.85
 

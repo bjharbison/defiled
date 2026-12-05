@@ -1,7 +1,7 @@
 extends Area3D
 
 @export var zone_id: StringName = &"neutral"
-@export var priority: int = 0
+@export var selection_priority: int = 0
 @export var roll_degrees: float = 0.0
 @export_range(0.0, 1.0) var pulse_strength: float = 0.0
 @export var gravity_scale: float = 1.0
