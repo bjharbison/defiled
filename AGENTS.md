@@ -1,6 +1,6 @@
 # Working on I Am The Defiled
 
-**Owner-approved idol lock:** Read `docs/IDOL_ART_DIRECTION_LOCK.md` at the start of every design, build, QA and release run. It overrides contradictory idol appearance/presentation in earlier design, backlog, specs and manuscript; preserve the manuscript unchanged. The canonical idol is a smooth black flat-topped cylinder in both forms; the winged concept is reserve only. Apply the lock to all affected work and require owner approval for changes.
+**Owner-approved idol lock:** Read `docs/IDOL_ART_DIRECTION_LOCK.md` at the start of every design, build, QA and release run. It overrides contradictory idol appearance/presentation in earlier design, backlog, specs and manuscript; preserve the manuscript unchanged. The canonical idol is a smooth black flat-topped cylinder in both forms; the winged concept is reserve only except the explicitly owner-approved, default-Off nonphysical Perceptual Anomalies impression described in the lock and `docs/PERCEPTUAL_ANOMALIES.md`. Apply the lock to all affected work and require owner approval for changes.
 
 - First-person 3D horror demo in Godot 4.4.1 (GDScript), adapted from the novella in `docs/source/`. Built by ChatGPT/Codex scheduled runs: design `docs/superpowers/specs/2026-12-03-demo-design.md`, rules `docs/RUN_RULES.md`, queue `docs/BACKLOG.md`, specs `docs/specs/<item-id>.md`. Follow a spec's names and order; fix the spec in the same commit if it is wrong.
 - The idol never moves on screen. It only changes position or pose between stills or while out of the player's view. Any code path that could move it in view is a bug, and there is a test for it.
@@ -11,6 +11,9 @@
 - GDScript: tabs only. Autoload names (Game, Settings, Audio) must not match a `class_name`.
 - Reference every model, texture and sound through `assets/asset_table.gd`; never hard-code an asset path in a script. Art and audio are CC0 or generated and listed in `assets/LICENSES.md`.
 - Before calling a change done, run `GODOT_BIN=... bash tools/run_tests.sh` and keep it green. Visual changes: render with `--screenshot=PATH --fixture=NAME` and look at the image.
+
+## Owner-approved demo addition (2026-12-04)
+- Read `docs/PERCEPTUAL_ANOMALIES.md`. Ship the toggle, director and authored anomaly families in M4; optional for the player, required for demo acceptance. Core milestones and current claims remain intact; the feature does not affect gameplay or canon.
 
 ## Delivery contract
 - Follow `docs/RUN_RULES.md` and `docs/PIPELINE.md` for OpenAI runs. The novella and approved design remain authoritative; preserve the private repo, author attribution and original Claude handoff.
