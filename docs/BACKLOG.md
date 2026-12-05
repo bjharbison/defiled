@@ -1,6 +1,6 @@
 # I Am The Defiled — demo backlog
 
-OpenAI delivery rules and independent QA: `docs/PIPELINE.md`. The original 41 IDs are preserved; owner-approved Perceptual Anomalies adds three M4 items (44 total); completion requires merged, verified work.
+OpenAI delivery rules and independent QA: `docs/PIPELINE.md`. The original 41 IDs are preserved; owner-approved Perceptual Anomalies adds three M4 items and Ambient Narrative Events adds two (46 total); completion requires merged, verified work.
 
 Work top to bottom. Roles: `[F]` Design run, `[O]` Build run (needs a spec in `docs/specs/<id>.md`), `[O-free]` Build run, no spec needed. Mark done as `- [x] ... (YYYY-MM-DD, abc1234)`. Rules: `docs/RUN_RULES.md`. Design: `docs/superpowers/specs/2026-12-03-demo-design.md`.
 
@@ -42,13 +42,13 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 ## M3 The chapters (checkpoint CP2)
 
 - [x] M3-1 [F] Chapter scripts: beats, every line of text (subtitles, notebook entries, clue text, deduction statements, terminal logs, end card), adapted from the novella. Store as data in `story/`. Write `docs/story/ADAPTATION.md` noting what came from which chapter. (2026-12-05, 4e874d4)
-- [ ] M3-2 [F] Level designs for all three chapters: layouts, sightlines, NPC routes, hiding spots, strobe timing, checkpoints. Specs for M3-3 to M3-8.
-- [ ] M3-3 [O] Chapter 1 "Ship's Night" level build with NPCs and notice tuning.
-- [ ] M3-4 [O] Chapter 1 maintenance bay finale (scripted stills sequence, Cole frozen, idol back in the bag).
-- [ ] M3-5 [O] Chapter 2 "The Spur" level, clues and deduction.
-- [ ] M3-6 [O] Chapter 3 "The Dormitory" setup scene and the take sequence.
-- [ ] M3-7 [O] Chapter 3 chase level, hatch seal finale.
-- [ ] M3-8 [O] Title screen, chapter cards, pause menu, end card with body count; full flow through `Game`.
+- [x] M3-2 [F] Level designs for all three chapters: layouts, sightlines, NPC routes, hiding spots, strobe timing, checkpoints. Specs for M3-3 to M3-8; reserve safe ambient stage anchors per `docs/AMBIENT_NARRATIVE_EVENTS.md` without blocking core checkpoints. (2026-12-05, 998ec72)
+- [ ] M3-3 [O] Chapter 1 "Ship's Night" level build with NPCs and notice tuning. (spec: yes)
+- [ ] M3-4 [O] Chapter 1 maintenance bay finale (scripted stills sequence, Cole frozen, idol back in the bag). (spec: yes)
+- [ ] M3-5 [O] Chapter 2 "The Spur" level, clues and deduction. (spec: yes)
+- [ ] M3-6 [O] Chapter 3 "The Dormitory" setup scene and the take sequence. (spec: yes)
+- [ ] M3-7 [O] Chapter 3 chase level, hatch seal finale. (spec: yes)
+- [ ] M3-8 [O] Title screen, chapter cards, pause menu, end card with body count; full flow through `Game`. (spec: yes)
 - [ ] M3-9 [O-free] Bot player completes all three chapters headless; add to `run_tests.sh` as a slow test.
 - [ ] M3-10 [O-free] Checkpoint CP2: export, release `demo-cp2` (full demo in greybox-plus).
 
@@ -60,7 +60,9 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 - [ ] M4-2 [O] Art pass Chapter 1.
 - [ ] M4-3 [O] Art pass Chapters 2 and 3.
 - [ ] M4-3a [O] Perceptual Anomalies integration across all chapters, deterministic fixtures, accessibility/visual and gameplay invariance verification; spec required from M4-1a.
+- [ ] M4-3b [O] Ambient Narrative Events director, local stage adapter, catalog schema and deterministic fixture/tests; no core incident ledger changes. (spec: yes)
+- [ ] M4-3c [O] Integrate all five approved ambient events across three chapters, visual/audio, accessibility and gameplay-invariance QA, private export assets. (spec: yes)
 - [ ] M4-4 [O-free] Performance pass for the Deck preset against `docs/PERF.md`; record numbers.
 - [ ] M4-5 [O-free] Accessibility pass: reduce motion, subtitle size, hold-vs-toggle, non-flashing mode, colour-only cues checked.
-- [ ] M4-6 [F] Final review against design section 2 and owner-approved Perceptual Anomalies acceptance; fix list.
+- [ ] M4-6 [F] Final review against design section 2 and owner-approved Perceptual Anomalies and Ambient Narrative Events acceptance; fix list.
 - [ ] M4-7 [O-free] Release `demo-v0.1.0` (see stop condition in `docs/RUN_RULES.md`).
