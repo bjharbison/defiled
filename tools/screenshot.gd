@@ -55,4 +55,10 @@ func _run() -> void:
 		print("DEFILED_CONTROLLER_PNG_LENGTH=", controller_encoded.length())
 		for start in range(0, controller_encoded.length(), 4096):
 			print("DEFILED_CONTROLLER_PNG_CHUNK=", controller_encoded.substr(start, 4096))
+	if OS.get_environment("DEFILED_CAPTURE_PREVIEW") == "1" and String(opts.fixture).begins_with("corridor_"):
+		var corridor_encoded := Marshalls.raw_to_base64(frame.save_png_to_buffer())
+		print("DEFILED_CORRIDOR_PNG_BEGIN=", opts.fixture, ":", corridor_encoded.length())
+		for start in range(0, corridor_encoded.length(), 4096):
+			print("DEFILED_CORRIDOR_PNG_CHUNK=", corridor_encoded.substr(start, 4096))
+		print("DEFILED_CORRIDOR_PNG_END=", opts.fixture)
 	quit(0)
