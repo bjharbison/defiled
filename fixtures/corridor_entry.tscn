@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/test_corridor/test_corridor.tscn" id="1"]
+
+[node name="corridor_entry" instance=ExtResource("1")]
+capture_view = &"entry_view"
