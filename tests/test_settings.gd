@@ -43,7 +43,63 @@ func _check_focus_visible(check: Callable, menu: Control, state: String) -> void
 		var clip: Rect2 = menu._scroll.get_global_rect()
 		check.call(clip.encloses(focus.get_global_rect()), "%s: focused row fully visible in scroll region: %s" % [state, focus.get_global_rect()])
 
+# Store-only regressions: malformed and boundary input must preserve safe user preferences.
+func _check_store_regressions(check: Callable) -> void:
+	var store = Store.new()
+	var path := "user://m0_5_regression.cfg"
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(path + ".tmp")
+	var changes: Array[PackedStringArray] = []
+	store.settings_changed.connect(func(keys: PackedStringArray) -> void: changes.append(keys))
+	var defaults: Dictionary = store.snapshot()
+	for invalid in [NAN, INF, -INF, "0.5", true]:
+		check.call(not store.set_value(&"master", invalid), "Reject invalid/nonfinite volume")
+		check.call(not store.set_value(&"sensitivity", invalid), "Reject invalid/nonfinite sensitivity")
+	check.call(not store.set_value(&"flash_mode", "rapid") and not store.set_value(&"reduce_motion", 1) and not store.set_value(&"hold_toggle", "true"), "Reject unsafe or wrongly typed accessibility values")
+	check.call(store.snapshot() == defaults and changes.is_empty(), "Rejected updates leave state and signals unchanged")
+	check.call(store.set_value(&"subtitle_size", 100) and store.get_value(&"subtitle_size") == 36, "Subtitle upper bound")
+	check.call(store.set_value(&"sensitivity", -1.0) and store.get_value(&"sensitivity") == 0.2, "Sensitivity lower bound")
+	check.call(store.set_value(&"sfx", 4.0) and store.get_value(&"sfx") == 1.0, "Volume upper bound")
+	store.set_value(&"reduce_motion", true)
+	store.set_value(&"hold_toggle", true)
+	store.set_value(&"vibration", false)
+	store.set_value(&"flash_mode", "normal")
+	var customized: Dictionary = store.snapshot()
+	check.call(store.save_to(path) == OK, "Save accessibility preferences")
+	var restored = Store.new()
+	check.call(restored.load_from(path) and restored.snapshot() == customized, "All accessibility preferences survive disk roundtrip")
+	var restored_changes: Array[PackedStringArray] = []
+	restored.settings_changed.connect(func(keys: PackedStringArray) -> void: restored_changes.append(keys))
+	check.call(restored.load_from(path) and restored_changes.is_empty(), "Identical reload does not notify consumers")
+	restored.reset_defaults()
+	check.call(restored.snapshot() == defaults and restored_changes.size() == 1, "Reset restores all defaults atomically")
+	if restored_changes.size() == 1:
+		var expected := PackedStringArray(["subtitle_size", "sensitivity", "sfx", "reduce_motion", "hold_toggle", "vibration", "flash_mode"])
+		check.call(restored_changes[0].size() == expected.size(), "Reset reports exactly the changed keys")
+		for key in expected:
+			check.call(restored_changes[0].has(key), "Reset signal includes " + key)
+	restored.reset_defaults()
+	check.call(restored_changes.size() == 1, "Repeated reset emits no extra signal")
+	var cfg := ConfigFile.new()
+	cfg.set_value("settings", "schema", 1)
+	cfg.set_value("settings", "flash_mode", "invalid")
+	cfg.set_value("settings", "subtitle_size", 500)
+	cfg.set_value("settings", "hold_toggle", true)
+	cfg.set_value("settings", "unknown_future_key", true)
+	check.call(cfg.save(path) == OK, "Write isolated malformed preference fixture")
+	check.call(restored.load_from(path), "Load supported schema with partial invalid preferences")
+	check.call(restored.get_value(&"flash_mode") == "none" and restored.get_value(&"subtitle_size") == 36 and restored.get_value(&"hold_toggle") == true, "Unsafe flash value defaults; valid accessibility preferences survive")
+	check.call(restored.get_value(&"unknown_future_key") == null, "Unknown preference ignored")
+	check.call(not restored.load_from(path + ".missing") and restored.snapshot() == defaults, "Missing settings restore safe defaults")
+	check.call(store.save_to(path) == OK and not FileAccess.file_exists(path + ".tmp"), "Replacement leaves no temporary file")
+	check.call(restored.load_from(path) and restored.snapshot() == customized, "Replacement retains customized preferences")
+	restored.free()
+	store.free()
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(path + ".tmp")
+
 func run(check: Callable, root: Window) -> void:
+	_check_store_regressions(check)
 	var store = Store.new()
 	var path := "user://m0_5_test.cfg"
 	DirAccess.remove_absolute(path)
