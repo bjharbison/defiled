@@ -79,5 +79,62 @@ func run(check: Callable, root: Window) -> void:
 	check.call(pivot.rotation.x > 0.0, "Invert Y applies to mouse")
 	player.reset_to(Transform3D.IDENTITY)
 	check.call(player.velocity == Vector3.ZERO and is_zero_approx(pivot.rotation.x), "Reset clears velocity and pitch")
+	# A floor-origin reset under the low ceiling must retain the crouch capsule.
+	fake.motion = Vector2.ZERO
+	fake.down.clear()
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(-3, 0, -3)))
+	await scene_tree.physics_frame
+	fake.edges[&"crouch"] = true
+	player._physics_process(1.0 / 60.0)
+	var capsule: CapsuleShape3D = player.get_node("CollisionShape3D").shape
+	check.call(is_equal_approx(capsule.height, 1.15), "Low ceiling blocks uncrouch")
+	fake.edges.clear()
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(0, 0, -2.6)))
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	check.call(is_equal_approx(capsule.height, 1.75), "Clear checkpoint restores standing collider")
+	var target = world.get_node("Target")
+	var activated: Array[int] = []
+	target.activated.connect(func(_actor: Node): activated.append(1))
+	fake.edges[&"interact"] = true
+	fake.edges[&"hold_act"] = true
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	fake.edges.clear()
+	check.call(activated.size() == 1, "Shared tap/hold binding activates tap exactly once")
+	target.mode = "hold"
+	target.duration = 0.2
+	fake.edges[&"hold_act"] = true
+	fake.down[&"hold_act"] = true
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	fake.edges.clear()
+	fake.down.clear()
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	check.call(activated.size() == 1, "Early release cancels hold")
+	fake.edges[&"hold_act"] = true
+	fake.down[&"hold_act"] = true
+	for i in range(24):
+		await scene_tree.physics_frame
+		player._physics_process(1.0 / 60.0)
+		fake.edges.clear()
+	check.call(activated.size() == 2, "Hold completes once even while button remains held")
+	fake.down.clear()
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	player.apply_settings({"hold_toggle": true, "reduce_motion": true})
+	fake.edges[&"hold_act"] = true
+	for i in range(24):
+		await scene_tree.physics_frame
+		player._physics_process(1.0 / 60.0)
+		fake.edges.clear()
+	check.call(activated.size() == 3, "Toggle hold completes without continuous press")
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(3.5, 0, -3.1)))
+	fake.motion = Vector2(0, -1)
+	for i in range(80):
+		await scene_tree.physics_frame
+		player._physics_process(1.0 / 60.0)
+	check.call(player.position.z < -4.0 and player.position.y > 0.15, "Walkable ramp supports controller ascent")
 	world.queue_free()
 	await scene_tree.process_frame
