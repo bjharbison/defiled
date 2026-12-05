@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://player/fp_controller.tscn" id="1"]
 [ext_resource type="Script" path="res://player/interactable.gd" id="2"]
@@ -21,6 +21,10 @@ albedo_color = Color(0.7, 0.35, 0.1, 1)
 size = Vector3(2, 0.3, 3)
 [sub_resource type="BoxMesh" id="RampMesh"]
 size = Vector3(2, 0.3, 3)
+[sub_resource type="BoxShape3D" id="LeanWallShape"]
+size = Vector3(0.2, 2.5, 2)
+[sub_resource type="BoxMesh" id="LeanWallMesh"]
+size = Vector3(0.2, 2.5, 2)
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
 background_color = Color(0.12, 0.14, 0.16, 1)
@@ -61,4 +65,10 @@ shape = SubResource("TargetShape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Target"]
 mesh = SubResource("TargetMesh")
 material_override = SubResource("TargetMaterial")
+[node name="LeanWall" type="StaticBody3D" parent="."]
+position = Vector3(0.42, 1.25, 3)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LeanWall"]
+shape = SubResource("LeanWallShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LeanWall"]
+mesh = SubResource("LeanWallMesh")
 [node name="Player" parent="." instance=ExtResource("1")]
