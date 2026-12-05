@@ -13,6 +13,22 @@ func _pad(root: Window, button: JoyButton) -> void:
 		root.push_input(event, true)
 		await root.get_tree().process_frame
 
+func _check_layout(check: Callable, menu: Control, state: String) -> void:
+	var deck := Rect2(0, 0, 1280, 800)
+	var previous := Rect2()
+	for index in range(menu.controls.size()):
+		var button: Button = menu.controls[index]
+		var rect := button.get_global_rect()
+		check.call(deck.encloses(rect) and rect.size.y >= 39.0, "%s: row %d inside Deck viewport: %s" % [state, index, rect])
+		if index > 0:
+			check.call(previous.end.y <= rect.position.y, "%s: row %d does not overlap preceding row" % [state, index])
+		previous = rect
+	var status: Rect2 = menu._status.get_global_rect()
+	var prompt: Rect2 = menu._prompt.get_global_rect()
+	check.call(deck.encloses(status) and deck.encloses(prompt), "%s: footer inside Deck viewport: status %s prompt %s" % [state, status, prompt])
+	check.call(previous.end.y <= status.position.y and status.end.y <= prompt.position.y, "%s: footer does not overlap rows or prompt" % state)
+	check.call(menu._status.get_theme_font_size("font_size") >= 22 and menu._prompt.get_theme_font_size("font_size") >= 22, "%s: readable footer" % state)
+
 func run(check: Callable, root: Window) -> void:
 	var store = Store.new()
 	var path := "user://m0_5_test.cfg"
@@ -62,6 +78,7 @@ func run(check: Callable, root: Window) -> void:
 	check.call(menu.controls[0].find_next_valid_focus() != null, "Keyboard focus can advance")
 	await root.get_tree().process_frame
 	await root.get_tree().process_frame
+	_check_layout(check, menu, "initial")
 	var backs: Array[bool] = []
 	menu.back_requested.connect(func() -> void: backs.append(true))
 	await _pad(root, JOY_BUTTON_DPAD_DOWN)
@@ -86,7 +103,21 @@ func run(check: Callable, root: Window) -> void:
 	keyboard = InputEventKey.new()
 	keyboard.keycode = KEY_SHIFT
 	root.push_input(keyboard, true)
+	await root.get_tree().process_frame
+	await root.get_tree().process_frame
 	check.call(menu._prompt.get_global_rect().end.y <= 800.0 and menu._status.get_global_rect().end.y <= 800.0, "Bottom text fits Deck viewport")
+	check.call(menu._status.text == "Saved.", "Successful write visible")
+	_check_layout(check, menu, "saved")
+	menu.controls[0].grab_focus()
+	for index in range(1, menu.controls.size() + 1):
+		await _pad(root, JOY_BUTTON_DPAD_DOWN)
+		check.call(root.gui_get_focus_owner() == menu.controls[index % menu.controls.size()], "D-pad reaches row %d and wraps" % (index % menu.controls.size()))
+	menu.settings_path = "user://missing_m0_5_dir/test.cfg"
+	await _pad(root, JOY_BUTTON_A)
+	await root.get_tree().process_frame
+	await root.get_tree().process_frame
+	check.call(menu._status.text.begins_with("Settings not saved:"), "Write failure visible to controller user")
+	_check_layout(check, menu, "write error")
 	menu.free()
 	store.free()
 	restored.free()
