@@ -50,4 +50,9 @@ func _run() -> void:
 		print("DEFILED_SETTINGS_PNG_LENGTH=", encoded.length())
 		for start in range(0, encoded.length(), 4096):
 			print("DEFILED_SETTINGS_PNG_CHUNK=", encoded.substr(start, 4096))
+	if OS.get_environment("DEFILED_CAPTURE_PREVIEW") == "1" and opts.fixture == "controller_test":
+		var controller_encoded := Marshalls.raw_to_base64(frame.save_png_to_buffer())
+		print("DEFILED_CONTROLLER_PNG_LENGTH=", controller_encoded.length())
+		for start in range(0, controller_encoded.length(), 4096):
+			print("DEFILED_CONTROLLER_PNG_CHUNK=", controller_encoded.substr(start, 4096))
 	quit(0)

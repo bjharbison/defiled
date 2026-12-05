@@ -1,0 +1,74 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="PackedScene" path="res://player/fp_controller.tscn" id="1"]
+[ext_resource type="Script" path="res://player/interactable.gd" id="2"]
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(12, 0.4, 18)
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(12, 0.4, 18)
+[sub_resource type="BoxShape3D" id="CeilingShape"]
+size = Vector3(2, 0.3, 3)
+[sub_resource type="BoxMesh" id="CeilingMesh"]
+size = Vector3(2, 0.3, 3)
+[sub_resource type="BoxShape3D" id="TargetShape"]
+size = Vector3(0.45, 0.65, 0.3)
+[sub_resource type="BoxMesh" id="TargetMesh"]
+size = Vector3(0.45, 0.65, 0.3)
+[sub_resource type="StandardMaterial3D" id="TargetMaterial"]
+albedo_color = Color(0.7, 0.35, 0.1, 1)
+[sub_resource type="BoxShape3D" id="RampShape"]
+size = Vector3(2, 0.3, 3)
+[sub_resource type="BoxMesh" id="RampMesh"]
+size = Vector3(2, 0.3, 3)
+[sub_resource type="BoxShape3D" id="LeanWallShape"]
+size = Vector3(0.2, 2.5, 2)
+[sub_resource type="BoxMesh" id="LeanWallMesh"]
+size = Vector3(0.2, 2.5, 2)
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.12, 0.14, 0.16, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.8, 0.8, 0.8, 1)
+ambient_light_energy = 0.6
+
+[node name="ControllerTest" type="Node3D"]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+[node name="Light" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -25, 0)
+light_energy = 1.2
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.2, -3)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+[node name="LowCeiling" type="StaticBody3D" parent="."]
+position = Vector3(-3, 1.5, -3)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LowCeiling"]
+shape = SubResource("CeilingShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LowCeiling"]
+mesh = SubResource("CeilingMesh")
+[node name="Ramp" type="StaticBody3D" parent="."]
+position = Vector3(3.5, 0.24, -5)
+rotation_degrees = Vector3(15, 0, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramp"]
+shape = SubResource("RampShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ramp"]
+mesh = SubResource("RampMesh")
+[node name="Target" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.62, -4)
+script = ExtResource("2")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Target"]
+shape = SubResource("TargetShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Target"]
+mesh = SubResource("TargetMesh")
+material_override = SubResource("TargetMaterial")
+[node name="LeanWall" type="StaticBody3D" parent="."]
+position = Vector3(0.42, 1.25, 3)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LeanWall"]
+shape = SubResource("LeanWallShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LeanWall"]
+mesh = SubResource("LeanWallMesh")
+[node name="Player" parent="." instance=ExtResource("1")]
