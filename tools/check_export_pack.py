@@ -74,6 +74,9 @@ def inspect_pack(path):
         if "project.binary" not in names or not (
                 {"core/bootstrap.tscn", "core/bootstrap.tscn.remap"} & names):
             raise ValueError("Missing exported project or bootstrap scene")
+        for module in ("core/game", "core/save", "core/settings", "audio/audio_director"):
+            if module + ".gd" not in names and not ({module + ".gdc", module + ".gd.remap"} <= names):
+                raise ValueError(f"Missing required runtime script: {module}")
         return sorted(names)
 
 
