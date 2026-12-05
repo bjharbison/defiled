@@ -43,12 +43,12 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 
 - [x] M3-1 [F] Chapter scripts: beats, every line of text (subtitles, notebook entries, clue text, deduction statements, terminal logs, end card), adapted from the novella. Store as data in `story/`. Write `docs/story/ADAPTATION.md` noting what came from which chapter. (2026-12-05, 4e874d4)
 - [ ] M3-2 [F] Level designs for all three chapters: layouts, sightlines, NPC routes, hiding spots, strobe timing, checkpoints. Specs for M3-3 to M3-8; reserve safe ambient stage anchors per `docs/AMBIENT_NARRATIVE_EVENTS.md` without blocking core checkpoints.
-- [ ] M3-3 [O] Chapter 1 "Ship's Night" level build with NPCs and notice tuning.
-- [ ] M3-4 [O] Chapter 1 maintenance bay finale (scripted stills sequence, Cole frozen, idol back in the bag).
-- [ ] M3-5 [O] Chapter 2 "The Spur" level, clues and deduction.
-- [ ] M3-6 [O] Chapter 3 "The Dormitory" setup scene and the take sequence.
-- [ ] M3-7 [O] Chapter 3 chase level, hatch seal finale.
-- [ ] M3-8 [O] Title screen, chapter cards, pause menu, end card with body count; full flow through `Game`.
+- [ ] M3-3 [O] Chapter 1 "Ship's Night" level build with NPCs and notice tuning. (spec: yes)
+- [ ] M3-4 [O] Chapter 1 maintenance bay finale (scripted stills sequence, Cole frozen, idol back in the bag). (spec: yes)
+- [ ] M3-5 [O] Chapter 2 "The Spur" level, clues and deduction. (spec: yes)
+- [ ] M3-6 [O] Chapter 3 "The Dormitory" setup scene and the take sequence. (spec: yes)
+- [ ] M3-7 [O] Chapter 3 chase level, hatch seal finale. (spec: yes)
+- [ ] M3-8 [O] Title screen, chapter cards, pause menu, end card with body count; full flow through `Game`. (spec: yes)
 - [ ] M3-9 [O-free] Bot player completes all three chapters headless; add to `run_tests.sh` as a slow test.
 - [ ] M3-10 [O-free] Checkpoint CP2: export, release `demo-cp2` (full demo in greybox-plus).
 
