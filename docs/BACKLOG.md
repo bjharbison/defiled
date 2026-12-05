@@ -56,10 +56,10 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 
 - [x] M4-1 [F] Art and lighting pass plan per chapter; playtest-notes triage. (2026-12-05, 1115220)
 - [ ] M4-1a [F] Perceptual Anomalies design, specs and acceptance fixtures per `docs/PERCEPTUAL_ANOMALIES.md` (owner-approved demo scope).
-- [ ] M4-1b [O] Perceptual Anomalies director, persistent Extras toggle, cosmetic cue presentation, generated assets/provenance and tests; spec required from M4-1a.
+- [ ] M4-1b [O] Perceptual Anomalies director, persistent Extras toggle, cosmetic cue presentation, generated assets/provenance and tests; (spec: yes).
 - [ ] M4-2 [O] Art pass Chapter 1. (spec: yes)
 - [ ] M4-3 [O] Art pass Chapters 2 and 3. (spec: yes)
-- [ ] M4-3a [O] Perceptual Anomalies integration across all chapters, deterministic fixtures, accessibility/visual and gameplay invariance verification; spec required from M4-1a.
+- [ ] M4-3a [O] Perceptual Anomalies integration across all chapters, deterministic fixtures, accessibility/visual and gameplay invariance verification; (spec: yes).
 - [ ] M4-3b [O] Ambient Narrative Events director, local stage adapter, catalog schema and deterministic fixture/tests; no core incident ledger changes. (spec: yes)
 - [ ] M4-3c [O] Integrate all five approved ambient events across three chapters, visual/audio, accessibility and gameplay-invariance QA, private export assets. (spec: yes)
 - [ ] M4-4 [O-free] Performance pass for the Deck preset against `docs/PERF.md`; record numbers.
