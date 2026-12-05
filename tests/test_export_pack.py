@@ -25,7 +25,10 @@ def pack(paths, flags=0):
 class ExportPrivacyTests(unittest.TestCase):
     valid = ["res://project.binary", "res://core/bootstrap.tscn.remap",
              "res://.godot/exported/123/export-abc-bootstrap.scn",
-             "res://core/game.gd.remap", "res://core/game.gdc"]
+             "res://core/game.gd.remap", "res://core/game.gdc",
+             "res://core/save.gd.remap", "res://core/save.gdc",
+             "res://core/settings.gd.remap", "res://core/settings.gdc",
+             "res://audio/audio_director.gd.remap", "res://audio/audio_director.gdc"]
 
     def inspect(self, data):
         with tempfile.TemporaryDirectory() as directory:
@@ -37,7 +40,7 @@ class ExportPrivacyTests(unittest.TestCase):
         self.assertEqual(len(self.inspect(pack(self.valid))), len(self.valid))
 
     def test_forbidden_paths(self):
-        for path in ("docs/source/novella.pdf", "res://tools/screenshot.gd",
+        for path in ("", "res://", "docs/source/novella.pdf", "res://tools/screenshot.gd",
                      "tests/headless_tests.gdc", "assets/inbox/raw.blend",
                      "assets/source/raw.glb", "story/novella.pdf",
                      "core/.env", "core/private.pem", "res://../docs/source.txt",
@@ -50,6 +53,11 @@ class ExportPrivacyTests(unittest.TestCase):
         for paths in (self.valid[1:], [self.valid[0]], self.valid + [self.valid[0]]):
             with self.assertRaises(ValueError):
                 self.inspect(pack(paths))
+
+    def test_required_runtime_dependencies(self):
+        for module in ("core/game", "core/save", "core/settings", "audio/audio_director"):
+            with self.subTest(module=module), self.assertRaises(ValueError):
+                self.inspect(pack([p for p in self.valid if not p.startswith("res://" + module + ".")]))
 
     def test_unsupported_or_truncated(self):
         for data in (pack(self.valid, flags=1), pack(self.valid)[:-1], b"not a pack"):
