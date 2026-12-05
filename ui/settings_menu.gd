@@ -31,19 +31,16 @@ func _ready() -> void:
 	_adapter = Adapter.new()
 	add_child(_adapter)
 	_adapter.device_changed.connect(_update_prompt)
+	# Reserve the header and footer independently of the minimum-size row stack.
+	# At the 1280x800 logical baseline, 13 x 39px rows + 12 x 3px gaps
+	# occupy 543px. Status has two lines of space even on write failure.
+	_make_label("STATION / SETTINGS", 24, 44, 32)
+	_make_label("Non-flashing is default. Normal never requires rapid flashes.", 72, 32, 22)
 	var column := VBoxContainer.new()
-	column.position = Vector2(220, 28)
-	column.size = Vector2(840, 744)
-	column.add_theme_constant_override("separation", 5)
+	column.position = Vector2(80, 112)
+	column.size = Vector2(1120, 0)
+	column.add_theme_constant_override("separation", 3)
 	add_child(column)
-	var heading := Label.new()
-	heading.text = "STATION / SETTINGS"
-	heading.add_theme_font_size_override("font_size", 32)
-	column.add_child(heading)
-	var warning := Label.new()
-	warning.text = "Non-flashing is default. Normal never requires rapid flashes."
-	warning.add_theme_font_size_override("font_size", 22)
-	column.add_child(warning)
 	for index in range(ROWS.size()):
 		var button := _make_button(column)
 		button.pressed.connect(_adjust.bind(index, 1))
@@ -54,12 +51,9 @@ func _ready() -> void:
 	var back := _make_button(column)
 	back.text = "Back"
 	back.pressed.connect(_back)
-	_status = Label.new()
-	_status.add_theme_font_size_override("font_size", 22)
-	column.add_child(_status)
-	_prompt = Label.new()
-	_prompt.add_theme_font_size_override("font_size", 22)
-	column.add_child(_prompt)
+	_status = _make_label("", 668, 58, 22)
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_prompt = _make_label("", 744, 36, 22)
 	for index in range(controls.size()):
 		var button := controls[index]
 		button.focus_neighbor_top = button.get_path_to(controls[posmod(index - 1, controls.size())])
@@ -70,6 +64,15 @@ func _ready() -> void:
 	_refresh(PackedStringArray())
 	_update_prompt(_adapter.last_device())
 	controls[0].grab_focus()
+
+func _make_label(value: String, y: float, height: float, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.add_theme_font_size_override("font_size", font_size)
+	label.position = Vector2(80, y)
+	label.size = Vector2(1120, height)
+	add_child(label)
+	return label
 
 func _make_button(parent: VBoxContainer) -> Button:
 	var button := Button.new()
