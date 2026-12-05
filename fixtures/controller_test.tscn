@@ -47,7 +47,7 @@ shape = SubResource("CeilingShape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="LowCeiling"]
 mesh = SubResource("CeilingMesh")
 [node name="Ramp" type="StaticBody3D" parent="."]
-position = Vector3(3.5, 0.35, -5)
+position = Vector3(3.5, 0.24, -5)
 rotation_degrees = Vector3(15, 0, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ramp"]
 shape = SubResource("RampShape")
