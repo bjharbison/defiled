@@ -214,6 +214,19 @@ func run(check: Callable, root: Window) -> void:
 		await scene_tree.physics_frame
 		player._physics_process(1.0 / 60.0)
 	check.call(absf(lean.position.x) < 0.001, "Release returns lean to center")
+	# Normal motion near the same side wall: sweep clearance includes bob.
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(0, 0, 3.7)))
+	player.apply_settings({"reduce_motion": false})
+	fake.down[&"lean_right"] = true
+	fake.motion = Vector2(0, -1)
+	var all_clear := true
+	for i in range(32):
+		await scene_tree.physics_frame
+		player._physics_process(1.0 / 60.0)
+		clearance.transform = Transform3D(Basis.IDENTITY, camera.global_position)
+		all_clear = all_clear and world.get_world_3d().direct_space_state.intersect_shape(clearance, 1).is_empty()
+	check.call(all_clear and not is_zero_approx(camera.position.y), "Normal moving lean includes bob clearance")
+	fake.motion = Vector2.ZERO
 	# Force an overlapping neutral eye in the query fixture; no body step here.
 	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(0.23, 0, 3)))
 	await scene_tree.physics_frame
@@ -285,12 +298,18 @@ func run(check: Callable, root: Window) -> void:
 	await scene_tree.physics_frame
 	player._physics_process(1.0 / 60.0)
 	await scene_tree.physics_frame
-	Input.action_press(&"interact")
-	Input.action_press(&"hold_act")
+	var shared_key := InputEventKey.new()
+	shared_key.physical_keycode = KEY_F
+	shared_key.pressed = true
+	Input.parse_input_event(shared_key)
+	Input.flush_buffered_events()
 	player._physics_process(1.0 / 60.0)
-	Input.action_release(&"interact")
-	Input.action_release(&"hold_act")
-	check.call(activated.size() == 4, "Actual adapter dispatches only tap on shared action")
+	var released_key := InputEventKey.new()
+	released_key.physical_keycode = KEY_F
+	released_key.pressed = false
+	Input.parse_input_event(released_key)
+	Input.flush_buffered_events()
+	check.call(activated.size() == 4, "Actual adapter dispatches one tap from physical shared F binding")
 	target.mode = "hold"
 	await scene_tree.physics_frame
 	Input.action_press(&"interact")
