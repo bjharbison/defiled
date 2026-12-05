@@ -1,6 +1,6 @@
 # I Am The Defiled
 
-> Some things were never going to stop.
+*The station is failing. Something else is waiting.*
 
 A first-person cosmic horror and psychological thriller set aboard **Kaspar Station — the Drift**, a deteriorating orbital station where reality no longer obeys familiar rules.
 
@@ -8,7 +8,7 @@ Adapted from the novella *I Am The Defiled* by **A. H. Silas**. Developed for **
 
 **Status: in active development.** The initial deliverable is a roughly 20-minute, three-chapter playable demo. The demo is the foundation for a larger adaptation of the novella, not the finished full game.
 
-[Development backlog](docs/BACKLOG.md) · [Installation](docs/INSTALL.md) · [Development log](docs/RUNLOG.md) · [Builds and checks](../../actions)
+[Development backlog](docs/BACKLOG.md) · [Installation](docs/INSTALL.md) · [Development log](docs/RUNLOG.md) · [Builds and checks](https://github.com/bjharbison/defiled/actions)
 
 ## The experience
 
@@ -30,7 +30,7 @@ Play as Cole, a salvage trader trying to avoid being noticed, and Detective Elle
 - **Freeze-frame horror:** discrete changes in reality, never visible idol movement; no combat.
 - **Investigation:** environmental clues, a notebook and evidence-based deductions.
 - **Perceptual Anomalies:** an optional, default-off setting for rare peripheral impressions, impossible shadows, environmental disturbances and ambiguous sounds. The physical idol stays canonical and gameplay is unaffected.
-- **Ambient Narrative Events:** five approved, real but missable background incidents — Behind the Glass, The Elevator, The Surveillance Feed, The Sealed Hatch and The Distant Disaster. They cannot be influenced by the player and are separate from the player's incident ledger. See [design issue #18](../../issues/18).
+- **Ambient Narrative Events:** five approved, real but missable background incidents — Behind the Glass, The Elevator, The Surveillance Feed, The Sealed Hatch and The Distant Disaster. They cannot be influenced by the player and are separate from the player's incident ledger. See [design issue #18](https://github.com/bjharbison/defiled/issues/18).
 - **Atmosphere:** industrial decay, layered mechanical sound, subtle visual distortion and ordinary station life interrupted by unexplained events.
 
 These describe the intended demo, not a claim that all features are implemented today.
@@ -52,7 +52,7 @@ The project prioritizes readability, non-graphic presentation and accessibility 
 
 This is a **private development repository**. Only authorized collaborators may access builds.
 
-1. Open the repository's [Actions](../../actions) or [Releases](../../releases) page.
+1. Open the repository's [Actions](https://github.com/bjharbison/defiled/actions) or [Releases](https://github.com/bjharbison/defiled/releases) page.
 2. Select a successful, explicitly labeled playable checkpoint or release candidate when available. Foundation packaging artifacts are not playable demos.
 3. Download the appropriate platform package, extract it, and keep the executable and matching PCK together.
 4. For Steam Deck, use Desktop Mode and add the native Linux executable to Steam as a non-Steam game. For Windows, run the extracted executable.
@@ -90,7 +90,7 @@ See [performance and capture instructions](docs/PERF.md) for rendered fixture sc
 - **CP1 — Feel the Drift:** first playable station corridor with movement, sound and lighting.
 - **CP2 — Three chapters:** integrated core gameplay and story in rough production form.
 - **Demo v0.1.0:** complete approved demo features, visual polish, accessibility, testing and private platform builds.
-- **Post-demo:** a dedicated visual vertical slice, iterative improvements to the demo, then expansion into the full novella adaptation. See [the post-demo roadmap](../../issues/21).
+- **Post-demo:** a dedicated visual vertical slice, iterative improvements to the demo, then expansion into the full novella adaptation. See [the post-demo roadmap](https://github.com/bjharbison/defiled/issues/21).
 
 The roadmap is quality-driven. Follow the live backlog and verified release artifacts rather than interpreting planned milestones as completed functionality.
 
