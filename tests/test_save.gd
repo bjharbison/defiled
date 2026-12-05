@@ -97,3 +97,49 @@ func run(check: Callable) -> void:
 	check.call(restored.restart_checkpoint() != OK and restored.snapshot() == before, "Failed load preserves live state")
 	restored.free()
 	check.call(store.clear_checkpoint(path) == OK, "Save test cleanup")
+
+	_test_scripted_ledger(check, path, allowed)
+
+func _test_scripted_ledger(check: Callable, path: String, allowed: Dictionary) -> void:
+	var store = Store.new()
+	var game = GameScript.new()
+	game.checkpoint_path = path
+	game.allowed_checkpoints = allowed.duplicate(true)
+	var recorded: Array[StringName] = []
+	var finished: Array[Dictionary] = []
+	game.event_recorded.connect(func(id: StringName): recorded.append(id))
+	game.run_finished.connect(func(summary: Dictionary): finished.append(summary))
+	check.call(game.start_new_run(321) == OK, "Ledger scenario starts")
+	check.call(game.record_incident({"id": "notice_a", "kind": "notice", "minutes": 5, "deaths": 1}), "Ledger accepts incidental event")
+	check.call(game.record_incident({"id": "scripted_a", "kind": "scripted", "minutes": 2, "deaths": 1}), "Ledger accepts scripted event")
+	var saved: Dictionary = game.snapshot()
+	check.call(saved.get("noticed_count") == 1 and saved.get("incidental_deaths") == 1 and saved.get("scripted_deaths") == 1 and saved.get("chrono_minutes") == 7, "Scripted deaths do not inflate incidental count")
+	check.call(game.request_checkpoint(&"ch1_safe") == OK, "Mixed ledger persists at safe checkpoint")
+	saved = game.snapshot()
+	var disk_before := FileAccess.get_file_as_string(path)
+	check.call(not game.record_incident({"id": "scripted_a", "kind": "notice", "minutes": 1, "deaths": 1}), "Duplicate ID rejected across event kinds")
+	check.call(not game.record_incident({"id": "bad/id", "kind": "scripted", "minutes": 1, "deaths": 1}), "Malformed event ID rejected")
+	check.call(recorded == [&"notice_a", &"scripted_a"] and game.snapshot() == saved, "Rejected events leave state and signal count unchanged")
+	var detached: Dictionary = game.snapshot()
+	if not detached.get("events", []).is_empty():
+		detached.events[0].deaths = 99
+	check.call(game.snapshot() == saved, "Live ledger snapshot cannot mutate state")
+	check.call(game.request_checkpoint(&"ch2_start") != OK and game.snapshot() == saved, "Wrong chapter checkpoint leaves live state unchanged")
+	check.call(FileAccess.get_file_as_string(path) == disk_before, "Rejected checkpoint does not replace accepted file")
+	check.call(game.record_incident({"id": "retry_only", "kind": "scripted", "minutes": 4, "deaths": 2}), "Unsaved scripted event recorded")
+	game.checkpoint_writes_allowed = false
+	check.call(game.complete_chapter() == ERR_BUSY, "Active event prevents chapter transition")
+	check.call(FileAccess.get_file_as_string(path) == disk_before, "Active event cannot alter accepted disk checkpoint")
+	game.checkpoint_writes_allowed = true
+	check.call(game.restart_checkpoint() == OK and game.snapshot() == saved, "Retry rolls back unsaved scripted deaths and chrono")
+	check.call(not game.record_incident({"id": "scripted_a", "kind": "scripted", "minutes": 2, "deaths": 1}), "Accepted scripted event remains deduplicated after retry")
+	check.call(game.complete_chapter() == OK and game.complete_chapter() == OK and game.complete_chapter() == OK, "Mixed ledger survives chapter transitions")
+	check.call(finished.size() == 1, "Completion emitted once")
+	if finished.size() == 1:
+		check.call(finished[0].get("noticed_count") == 1 and finished[0].get("incidental_deaths") == 1 and finished[0].get("scripted_deaths") == 1, "End summary preserves separate counts")
+	check.call(not game.record_incident({"id": "after_end", "kind": "notice", "minutes": 0, "deaths": 1}), "Completed run refuses new incidents")
+	check.call(game.complete_chapter() != OK and finished.size() == 1, "Completed run cannot signal twice")
+	var final_result: Dictionary = store.load_checkpoint(path, allowed)
+	check.call(final_result.ok and final_result.data == game.snapshot(), "Final accepted ledger roundtrips")
+	game.free()
+	check.call(store.clear_checkpoint(path) == OK, "Mixed ledger test cleanup")
