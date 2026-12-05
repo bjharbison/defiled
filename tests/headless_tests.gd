@@ -46,6 +46,7 @@ func _run() -> void:
 	ToolsTests.new().run(_check)
 	preload("res://tests/test_save.gd").new().run(_check)
 	await SettingsTests.new().run(_check, root)
+	await preload("res://tests/test_controller.gd").new().run(_check, root)
 	_scan_scenes("res://")
 	_check(scene_count > 0, "No scenes instantiated")
 	if failures.is_empty():
