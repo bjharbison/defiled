@@ -291,37 +291,55 @@ func run(check: Callable, root: Window) -> void:
 	player._physics_process(1.0 / 60.0)
 	fake.edges.clear()
 	check.call(not is_instance_valid(player._held_target) and activated.size() == 3, "Second toggle press cancels without activation")
-	# Exercise controller with actual input adapter and the two shared actions.
+	# Exercise the actual adapter on engine-driven physics ticks. Inject physical
+	# events from the idle phase (not inside the physics_frame signal); Godot
+	# tracks just-pressed edges separately for physics and process frames.
 	player.configure(player._owned_adapter, {"reduce_motion": true}, {})
 	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(0, 0, -2.6)))
-	target.mode = "tap"
-	await scene_tree.physics_frame
-	player._physics_process(1.0 / 60.0)
-	await scene_tree.physics_frame
-	var shared_key := InputEventKey.new()
-	shared_key.physical_keycode = KEY_F
-	shared_key.pressed = true
-	Input.parse_input_event(shared_key)
-	Input.flush_buffered_events()
-	player._physics_process(1.0 / 60.0)
-	var released_key := InputEventKey.new()
-	released_key.physical_keycode = KEY_F
-	released_key.pressed = false
-	Input.parse_input_event(released_key)
-	Input.flush_buffered_events()
-	check.call(activated.size() == 4, "Actual adapter dispatches one tap from physical shared F binding")
-	target.mode = "hold"
-	await scene_tree.physics_frame
-	Input.action_press(&"interact")
-	Input.action_press(&"hold_act")
-	for i in range(24):
-		player._physics_process(1.0 / 60.0)
+	player.set_physics_process(true)
+	for i in range(3):
 		await scene_tree.physics_frame
-	check.call(activated.size() == 5, "Actual adapter completes hold once")
-	Input.action_release(&"interact")
-	Input.action_release(&"hold_act")
-	await scene_tree.physics_frame
-	player._physics_process(1.0 / 60.0)
-	check.call(activated.size() == 5, "Actual adapter release never duplicates activation")
+	check.call(player._target() == target, "Actual adapter fixture ray reaches target")
+	for use_pad in [false, true]:
+		var label := "gamepad A" if use_pad else "physical F"
+		# Each activation uses its own baseline so a failed tap cannot mask
+		# whether a subsequent hold succeeded.
+		for target_mode in ["tap", "hold"]:
+			target.mode = target_mode
+			var before: int = activated.size()
+			await scene_tree.physics_frame
+			await scene_tree.physics_frame
+			check.call(player._target() == target, "Actual adapter target ready: " + label + " " + target_mode)
+			await scene_tree.process_frame
+			_send_shared_event(use_pad, true)
+			check.call(Input.is_action_pressed(&"interact") and Input.is_action_pressed(&"hold_act"), "Actual shared binding sets both actions: " + label)
+			# Stay pressed beyond the target's 0.2 s hold duration. These
+			# are actual callbacks, not calls to _physics_process by the test.
+			for i in range(30):
+				await scene_tree.physics_frame
+			check.call(activated.size() == before + 1, "Actual adapter activates " + target_mode + " exactly once: " + label)
+			await scene_tree.process_frame
+			_send_shared_event(use_pad, false)
+			check.call(not Input.is_action_pressed(&"interact") and not Input.is_action_pressed(&"hold_act"), "Actual shared binding releases both actions: " + label)
+			for i in range(3):
+				await scene_tree.physics_frame
+			check.call(activated.size() == before + 1, "Actual adapter release never duplicates activation: " + label + " " + target_mode)
+	player.set_physics_process(false)
 	world.queue_free()
 	await scene_tree.process_frame
+
+func _send_shared_event(use_pad: bool, is_pressed: bool) -> void:
+	if use_pad:
+		var event := InputEventJoypadButton.new()
+		event.device = 0
+		event.button_index = JOY_BUTTON_A
+		event.pressed = is_pressed
+		Input.parse_input_event(event)
+	else:
+		var event := InputEventKey.new()
+		event.device = 0
+		event.keycode = KEY_F
+		event.physical_keycode = KEY_F
+		event.pressed = is_pressed
+		Input.parse_input_event(event)
+	Input.flush_buffered_events()
