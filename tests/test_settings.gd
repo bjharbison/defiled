@@ -15,19 +15,33 @@ func _pad(root: Window, button: JoyButton) -> void:
 
 func _check_layout(check: Callable, menu: Control, state: String) -> void:
 	var deck := Rect2(0, 0, 1280, 800)
+	var clip: Rect2 = menu._scroll.get_global_rect()
+	check.call(deck.encloses(clip) and menu._scroll.clip_contents, "%s: clipped scrolling region inside Deck viewport" % state)
 	var previous := Rect2()
 	for index in range(menu.controls.size()):
 		var button: Button = menu.controls[index]
 		var rect := button.get_global_rect()
-		check.call(deck.encloses(rect) and rect.size.y >= 39.0, "%s: row %d inside Deck viewport: %s" % [state, index, rect])
+		check.call(rect.position.x >= clip.position.x and rect.end.x <= clip.end.x and rect.size.y >= 39.0, "%s: row %d fits horizontal region and minimum target: %s" % [state, index, rect])
 		if index > 0:
 			check.call(previous.end.y <= rect.position.y, "%s: row %d does not overlap preceding row" % [state, index])
 		previous = rect
 	var status: Rect2 = menu._status.get_global_rect()
 	var prompt: Rect2 = menu._prompt.get_global_rect()
+	var title: Rect2 = menu._heading.get_global_rect()
+	var notice: Rect2 = menu._notice.get_global_rect()
+	check.call(deck.encloses(title) and deck.encloses(notice) and title.end.y <= notice.position.y and notice.end.y <= clip.position.y, "%s: readable header outside scrolling region" % state)
 	check.call(deck.encloses(status) and deck.encloses(prompt), "%s: footer inside Deck viewport: status %s prompt %s" % [state, status, prompt])
-	check.call(previous.end.y <= status.position.y and status.end.y <= prompt.position.y, "%s: footer does not overlap rows or prompt" % state)
-	check.call(menu._status.get_theme_font_size("font_size") >= 22 and menu._prompt.get_theme_font_size("font_size") >= 22, "%s: readable footer" % state)
+	check.call(clip.end.y <= status.position.y and status.end.y <= prompt.position.y, "%s: footer does not overlap scrolling region or prompt" % state)
+	for label in [menu._heading, menu._notice, menu._status, menu._prompt]:
+		check.call(label.get_theme_font_size("font_size") >= 22, "%s: readable labels" % state)
+	_check_focus_visible(check, menu, state)
+
+func _check_focus_visible(check: Callable, menu: Control, state: String) -> void:
+	var focus := menu.get_viewport().gui_get_focus_owner()
+	check.call(focus in menu.controls, "%s: focus remains on a settings control" % state)
+	if focus in menu.controls:
+		var clip: Rect2 = menu._scroll.get_global_rect()
+		check.call(clip.encloses(focus.get_global_rect()), "%s: focused row fully visible in scroll region: %s" % [state, focus.get_global_rect()])
 
 func run(check: Callable, root: Window) -> void:
 	var store = Store.new()
@@ -79,6 +93,8 @@ func run(check: Callable, root: Window) -> void:
 	await root.get_tree().process_frame
 	await root.get_tree().process_frame
 	_check_layout(check, menu, "initial")
+	var first: Button = menu.controls[0]
+	print("Settings layout metrics: font size=", first.get_theme_font_size("font_size"), " font height=", first.get_theme_font("font").get_height(first.get_theme_font_size("font_size")), " minimum=", first.get_combined_minimum_size(), " row=", first.get_global_rect(), " viewport=", menu._scroll.get_global_rect())
 	var backs: Array[bool] = []
 	menu.back_requested.connect(func() -> void: backs.append(true))
 	await _pad(root, JOY_BUTTON_DPAD_DOWN)
@@ -112,6 +128,16 @@ func run(check: Callable, root: Window) -> void:
 	for index in range(1, menu.controls.size() + 1):
 		await _pad(root, JOY_BUTTON_DPAD_DOWN)
 		check.call(root.gui_get_focus_owner() == menu.controls[index % menu.controls.size()], "D-pad reaches row %d and wraps" % (index % menu.controls.size()))
+		await root.get_tree().process_frame
+		_check_focus_visible(check, menu, "D-pad down %d" % index)
+	await _pad(root, JOY_BUTTON_DPAD_UP)
+	await root.get_tree().process_frame
+	check.call(root.gui_get_focus_owner() == menu.controls[-1], "D-pad up wraps to Back")
+	_check_focus_visible(check, menu, "reverse wrap")
+	await _pad(root, JOY_BUTTON_DPAD_DOWN)
+	await root.get_tree().process_frame
+	check.call(root.gui_get_focus_owner() == menu.controls[0], "D-pad down wraps back to first row")
+	_check_focus_visible(check, menu, "forward wrap")
 	menu.settings_path = "user://missing_m0_5_dir/test.cfg"
 	await _pad(root, JOY_BUTTON_A)
 	await root.get_tree().process_frame
