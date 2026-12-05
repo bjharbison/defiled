@@ -2,7 +2,7 @@ extends RefCounted
 ## Pure deterministic choice; caller owns the live overlap set.
 
 func select(zones: Array) -> Dictionary:
-	var best: Area3D = null
+	var best = null
 	for zone in zones:
 		if not is_instance_valid(zone):
 			continue
