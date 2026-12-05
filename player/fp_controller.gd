@@ -61,14 +61,11 @@ func set_control_lock(move_locked: bool, look_locked: bool) -> void:
 	_move_locked = move_locked
 	_look_locked = look_locked
 	if move_locked:
-		velocity.x = 0.0
-		velocity.z = 0.0
+		velocity = Vector3.ZERO
 		_cancel_hold()
 		_wait_release = true
 	if is_instance_valid(_input) and _input.has_method("reset_mouse_delta"):
 		_input.reset_mouse_delta()
-	if is_instance_valid(lean) and move_locked:
-		camera.position.y = 0.0
 
 func reset_to(marker: Transform3D) -> void:
 	global_position = marker.origin
@@ -107,16 +104,33 @@ func _can_stand() -> bool:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_input):
 		return
+	# A stills lock is a freeze, not a zero-input movement simulation.
+	# Do not advance gravity, floor snapping, crouch height, bob or sway.
+	if _move_locked and _look_locked:
+		velocity = Vector3.ZERO
+		if _input.has_method("reset_mouse_delta"):
+			_input.reset_mouse_delta()
+		return
 	var sensitivity := clampf(float(_settings.get("sensitivity", 1.0)), 0.2, 3.0)
+	var turned := false
 	if not _look_locked:
 		var stick: Vector2 = _input.look_vector()
 		var mouse: Vector2 = _input.consume_mouse_delta()
 		var turn := (stick.limit_length() * T.STICK_DEGREES * delta + mouse * T.MOUSE_DEGREES) * sensitivity
+		turned = not turn.is_zero_approx()
 		yaw.rotate_y(-deg_to_rad(turn.x))
 		var sign_y := -1.0 if _settings.get("invert_y", false) else 1.0
 		pitch.rotation.x = clampf(pitch.rotation.x - deg_to_rad(turn.y * sign_y), -T.PITCH_LIMIT, T.PITCH_LIMIT)
 	elif _input.has_method("reset_mouse_delta"):
 		_input.reset_mouse_delta()
+
+	if _move_locked:
+		velocity = Vector3.ZERO
+		# The look-only mode preserves the still pose; revalidate the existing
+		# offset on an intentional turn so the eye cannot rotate through a wall.
+		if turned:
+			lean.position.x = _safe_lean(lean.position.x)
+		return
 
 	var direction := Vector2.ZERO
 	var speed := T.WALK_SPEED
@@ -171,26 +185,39 @@ func _update_camera(delta: float, traveled: float) -> void:
 	if not _move_locked:
 		requested = (float(_input.pressed(&"lean_right")) - float(_input.pressed(&"lean_left"))) * T.LEAN_DISTANCE
 	var desired := move_toward(lean.position.x, requested, T.LEAN_SPEED * delta)
-	var motion := pitch.global_basis.x * desired
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = _eye_probe
-	query.transform = Transform3D(Basis.IDENTITY, pitch.global_position)
-	query.motion = motion
-	query.exclude = [get_rid()]
-	query.collision_mask = collision_mask
-	var fractions := get_world_3d().direct_space_state.cast_motion(query)
-	var safe_fraction := fractions[0] if fractions.size() >= 2 else 0.0
-	lean.position.x = desired * safe_fraction
-	if reduced or _move_locked:
+	lean.position.x = _safe_lean(desired)
+	if reduced:
 		lean.rotation.z = 0.0
 		camera.position.y = 0.0
-		if reduced:
-			_zone_roll = 0.0
+		_zone_roll = 0.0
 		return
 	_phase += delta
 	_zone_roll = lerpf(_zone_roll, float(_zone.get("roll_degrees", 0.0)), minf(delta, 1.0))
 	lean.rotation.z = deg_to_rad(_zone_roll + sin(_phase * TAU / T.SWAY_PERIOD) * T.SWAY_AMPLITUDE - lean.position.x / T.LEAN_DISTANCE * T.LEAN_ROLL)
 	camera.position.y = sin(_phase * T.BOB_RATE) * T.BOB_AMPLITUDE if traveled > 0.0001 and is_on_floor() else 0.0
+
+# Sweep from the neutral eye on every frame (including return/turn), not
+# from the previous leaned eye. cast_motion alone ignores initial overlaps.
+# The probe includes the camera near-plane diagonal and maximum bob at
+# 1280x800 and 16:9. A small contact margin keeps the rendered eye clear.
+func _safe_lean(desired: float) -> float:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _eye_probe
+	query.transform = Transform3D(Basis.IDENTITY, pitch.global_position)
+	query.exclude = [get_rid()]
+	query.collision_mask = collision_mask
+	query.margin = T.EYE_CONTACT_MARGIN
+	var space := get_world_3d().direct_space_state
+	if not space.intersect_shape(query, 1).is_empty():
+		# Neutral itself is obstructed: never extend into unknown clearance.
+		return 0.0
+	if is_zero_approx(desired):
+		return 0.0
+	query.motion = pitch.global_basis.x * desired
+	var fractions := space.cast_motion(query)
+	if fractions.size() < 2:
+		return 0.0
+	return desired * clampf(fractions[0], 0.0, 1.0)
 
 func _target() -> Node:
 	var start := camera.global_position
