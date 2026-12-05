@@ -136,5 +136,173 @@ func run(check: Callable, root: Window) -> void:
 		await scene_tree.physics_frame
 		player._physics_process(1.0 / 60.0)
 	check.call(player.position.z < -4.0 and player.position.y > 0.15, "Walkable ramp supports controller ascent")
+
+	# Independent QA regression: modes, obstruction, lock, real adapter.
+	fake.motion = Vector2.ZERO
+	fake.down.clear()
+	fake.edges.clear()
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(0, 0, 3)))
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	fake.aim = Vector2(0, 1)
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	check.call(pivot.rotation.x < 0.0, "Normal stick pitch")
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(0, 0, 3)))
+	player.apply_settings({"invert_y": true, "reduce_motion": true})
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	check.call(pivot.rotation.x > 0.0, "Inverted stick pitch")
+	fake.aim = Vector2.ZERO
+	# Separate unobstructed lane from the dedicated wall fixture.
+	for mode in [&"walk", &"slow_walk", &"crouch"]:
+		player.reset_to(Transform3D(Basis.IDENTITY, Vector3(-4.0, 0, 4)))
+		fake.motion = Vector2(0, -1)
+		fake.down.clear()
+		fake.edges.clear()
+		player.apply_settings({"reduce_motion": false})
+		if mode == &"slow_walk":
+			fake.down[&"slow_walk"] = true
+		elif mode == &"crouch":
+			fake.edges[&"crouch"] = true
+			fake.down[&"sprint"] = true
+		noises.clear()
+		for i in range(70):
+			await scene_tree.physics_frame
+			player._physics_process(1.0 / 60.0)
+			fake.edges.clear()
+		var expected_speed: float = {&"walk": 2.2, &"slow_walk": 1.2, &"crouch": 1.1}[mode]
+		var expected_noise: float = {&"walk": 0.35, &"slow_walk": 0.15, &"crouch": 0.1}[mode]
+		check.call(absf(Vector2(player.velocity.x, player.velocity.z).length() - expected_speed) < 0.02, "Speed for " + String(mode))
+		check.call(not noises.is_empty() and noises.all(func(n: float) -> bool: return is_equal_approx(n, expected_noise)), "Footsteps for " + String(mode))
+		check.call(absf(camera.position.y) <= 0.0251 and not is_zero_approx(camera.position.y) and not is_zero_approx(lean.rotation.z), "Normal motion bounded bob and roll")
+	fake.motion = Vector2.ZERO
+	fake.down.clear()
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(-4, 0, 4)))
+	player.apply_settings({"reduce_motion": true})
+	for direction in [&"lean_left", &"lean_right"]:
+		fake.down.clear()
+		fake.down[direction] = true
+		for i in range(25):
+			await scene_tree.physics_frame
+			player._physics_process(1.0 / 60.0)
+		var expected := -0.22 if direction == &"lean_left" else 0.22
+		check.call(absf(lean.position.x - expected) < 0.005 and is_zero_approx(lean.rotation.z), "Clear lean translation in reduced motion")
+	# Dedicated wall left face x=0.32, neutral eye x=0.
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(0, 0, 3)))
+	fake.down.clear()
+	fake.down[&"lean_right"] = true
+	for i in range(25):
+		await scene_tree.physics_frame
+		player._physics_process(1.0 / 60.0)
+	check.call(lean.position.x > 0.02 and lean.position.x < 0.215, "Side wall physically limits lean")
+	var probe := SphereShape3D.new()
+	probe.radius = 0.10
+	var clearance := PhysicsShapeQueryParameters3D.new()
+	clearance.shape = probe
+	clearance.exclude = [player.get_rid()]
+	clearance.collision_mask = player.collision_mask
+	clearance.transform = Transform3D(Basis.IDENTITY, camera.global_position)
+	check.call(world.get_world_3d().direct_space_state.intersect_shape(clearance, 1).is_empty(), "Blocked lean preserves near-plane clearance")
+	fake.mouse = Vector2(900, 0)
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	clearance.transform.origin = camera.global_position
+	check.call(world.get_world_3d().direct_space_state.intersect_shape(clearance, 1).is_empty(), "Turning beside wall preserves clearance")
+	fake.down.clear()
+	for i in range(25):
+		await scene_tree.physics_frame
+		player._physics_process(1.0 / 60.0)
+	check.call(absf(lean.position.x) < 0.001, "Release returns lean to center")
+	# Force an overlapping neutral eye in the query fixture; no body step here.
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(0.23, 0, 3)))
+	await scene_tree.physics_frame
+	fake.down[&"lean_right"] = true
+	player._update_camera(1.0 / 60.0, 0.0)
+	check.call(is_zero_approx(lean.position.x), "Initial eye-probe overlap fails closed")
+	# Freeze a leaned, airborne player; no gravity, camera settling or input.
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(-4, 2, 4)))
+	player.apply_settings({"reduce_motion": false})
+	for i in range(9):
+		await scene_tree.physics_frame
+		player._physics_process(1.0 / 60.0)
+	var frozen_body: Transform3D = player.global_transform
+	var frozen_camera: Transform3D = camera.global_transform
+	player.set_control_lock(true, true)
+	fake.motion = Vector2(1, -1)
+	fake.mouse = Vector2(100, 100)
+	for i in range(10):
+		await scene_tree.physics_frame
+		player._physics_process(1.0 / 60.0)
+	check.call(player.global_transform.is_equal_approx(frozen_body) and camera.global_transform.is_equal_approx(frozen_camera) and player.velocity == Vector3.ZERO, "Full lock freezes airborne body and leaned camera")
+	player.set_control_lock(true, false)
+	fake.aim = Vector2(1, 0)
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	check.call(player.global_transform.is_equal_approx(frozen_body) and not camera.global_transform.is_equal_approx(frozen_camera), "Move-only lock permits look without body movement")
+	fake.aim = Vector2.ZERO
+	fake.motion = Vector2.ZERO
+	fake.down.clear()
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(0, 0, -2.6)))
+	player.apply_settings({"hold_toggle": true, "reduce_motion": true})
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	fake.edges[&"hold_act"] = true
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	fake.edges.clear()
+	fake.mouse = Vector2(1800, 0)
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	check.call(not is_instance_valid(player._held_target) and is_zero_approx(player._elapsed), "Looking away cancels hold")
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(0, 0, -2.6)))
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	fake.edges[&"hold_act"] = true
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	fake.edges.clear()
+	player.set_control_lock(true, true)
+	check.call(not is_instance_valid(player._held_target) and is_zero_approx(player._elapsed), "Lock cancels hold")
+	player.set_control_lock(false, false)
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	fake.edges[&"hold_act"] = true
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	fake.edges.clear()
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	fake.edges[&"hold_act"] = true
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	fake.edges.clear()
+	check.call(not is_instance_valid(player._held_target) and activated.size() == 3, "Second toggle press cancels without activation")
+	# Exercise controller with actual input adapter and the two shared actions.
+	player.configure(player._owned_adapter, {"reduce_motion": true}, {})
+	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(0, 0, -2.6)))
+	target.mode = "tap"
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	await scene_tree.physics_frame
+	Input.action_press(&"interact")
+	Input.action_press(&"hold_act")
+	player._physics_process(1.0 / 60.0)
+	Input.action_release(&"interact")
+	Input.action_release(&"hold_act")
+	check.call(activated.size() == 4, "Actual adapter dispatches only tap on shared action")
+	target.mode = "hold"
+	await scene_tree.physics_frame
+	Input.action_press(&"interact")
+	Input.action_press(&"hold_act")
+	for i in range(24):
+		player._physics_process(1.0 / 60.0)
+		await scene_tree.physics_frame
+	check.call(activated.size() == 5, "Actual adapter completes hold once")
+	Input.action_release(&"interact")
+	Input.action_release(&"hold_act")
+	await scene_tree.physics_frame
+	player._physics_process(1.0 / 60.0)
+	check.call(activated.size() == 5, "Actual adapter release never duplicates activation")
 	world.queue_free()
 	await scene_tree.process_frame
