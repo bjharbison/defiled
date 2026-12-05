@@ -21,6 +21,9 @@ var store: Node
 var settings_path := "user://settings.cfg"
 var environment: Environment
 var controls: Array[Button] = []
+var _scroll: ScrollContainer
+var _heading: Label
+var _notice: Label
 var _status: Label
 var _prompt: Label
 var _adapter: Node
@@ -31,16 +34,22 @@ func _ready() -> void:
 	_adapter = Adapter.new()
 	add_child(_adapter)
 	_adapter.device_changed.connect(_update_prompt)
-	# Reserve the header and footer independently of the minimum-size row stack.
-	# At the 1280x800 logical baseline, 13 x 39px rows + 12 x 3px gaps
-	# occupy 543px. Status has two lines of space even on write failure.
-	_make_label("STATION / SETTINGS", 24, 44, 32)
-	_make_label("Non-flashing is default. Normal never requires rapid flashes.", 72, 32, 22)
+	# Actual font/style minimums differ between display backends. Never assume
+	# custom_minimum_size caps a row. Clip a scrollable list and follow focus;
+	# header, safety notice, save status and input hints stay in view.
+	_heading = _make_label("STATION / SETTINGS", 8, 72, 24)
+	_notice = _make_label("Non-flashing default. Normal: no rapid flashes.", 84, 72, 22)
+	_scroll = ScrollContainer.new()
+	_scroll.position = Vector2(80, 160)
+	_scroll.size = Vector2(1120, 396)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
+	_scroll.clip_contents = true
+	add_child(_scroll)
 	var column := VBoxContainer.new()
-	column.position = Vector2(80, 112)
-	column.size = Vector2(1120, 0)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 3)
-	add_child(column)
+	_scroll.add_child(column)
 	for index in range(ROWS.size()):
 		var button := _make_button(column)
 		button.pressed.connect(_adjust.bind(index, 1))
@@ -51,19 +60,29 @@ func _ready() -> void:
 	var back := _make_button(column)
 	back.text = "Back"
 	back.pressed.connect(_back)
-	_status = _make_label("", 668, 58, 22)
+	_status = _make_label("", 564, 136, 22)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_prompt = _make_label("", 744, 36, 22)
+	_prompt = _make_label("", 708, 80, 22)
 	for index in range(controls.size()):
 		var button := controls[index]
 		button.focus_neighbor_top = button.get_path_to(controls[posmod(index - 1, controls.size())])
 		button.focus_neighbor_bottom = button.get_path_to(controls[(index + 1) % controls.size()])
 		button.focus_previous = button.focus_neighbor_top
 		button.focus_next = button.focus_neighbor_bottom
+		button.focus_entered.connect(_reveal_focus.bind(button))
 	store.settings_changed.connect(_refresh)
 	_refresh(PackedStringArray())
 	_update_prompt(_adapter.last_device())
 	controls[0].grab_focus()
+
+func _reveal_focus(button: Button) -> void:
+	# Also handle programmatic focus and first-frame container layout. The
+	# deferred call checks focus again so a fast input cannot scroll backward.
+	call_deferred("_reveal_if_focused", button)
+
+func _reveal_if_focused(button: Button) -> void:
+	if is_instance_valid(button) and button.has_focus():
+		_scroll.ensure_control_visible(button)
 
 func _make_label(value: String, y: float, height: float, font_size: int) -> Label:
 	var label := Label.new()
@@ -104,7 +123,7 @@ func _refresh(_keys: PackedStringArray) -> void:
 		controls[index].text = "  %s:  %s" % [row[1], shown]
 
 func _update_prompt(device: StringName) -> void:
-	_prompt.text = "D-pad / stick: navigate or adjust   A: change   B: back" if device == &"gamepad" else "Arrows: navigate or adjust   Enter: change   Esc: back"
+	_prompt.text = "D-pad / stick: move or adjust   A: change   B: back" if device == &"gamepad" else "Arrows: move or adjust   Enter: change   Esc: back"
 
 func _row_input(event: InputEvent, index: int) -> void:
 	if event.is_action_pressed("ui_left"):
