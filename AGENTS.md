@@ -15,6 +15,9 @@
 ## Owner-approved demo addition (2026-12-04)
 - Read `docs/PERCEPTUAL_ANOMALIES.md`. Ship the toggle, director and authored anomaly families in M4; optional for the player, required for demo acceptance. Core milestones and current claims remain intact; the feature does not affect gameplay or canon.
 
+## Owner-approved demo addition (2026-12-05)
+- Read `docs/AMBIENT_NARRATIVE_EVENTS.md` and issue #18. All five scripted, real but missable scenes are required demo content; separate from Perceptual Anomalies and core ledger. M3-2 reserves safe anchors; M4-3b/c implement and integrate before final gates. No player causality, interaction, camera lock, new mandatory evidence or gameplay effect. Keep CP1/CP2 moving.
+
 ## Delivery contract
 - Follow `docs/RUN_RULES.md` and `docs/PIPELINE.md` for OpenAI runs. The novella and approved design remain authoritative; preserve the private repo, author attribution and original Claude handoff.
 - Read the current branch, backlog, open pull requests and latest run log. Use one item per branch/PR; never start an item already claimed. Keep `main` green. Never force-push.

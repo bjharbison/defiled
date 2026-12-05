@@ -1,6 +1,6 @@
 # ChatGPT + Codex delivery pipeline (2026-12-03)
 
-This document is the operational migration, not a change to the approved three-chapter demo. AGENTS.md is the primary OpenAI agent contract; CLAUDE.md is preserved. Original design, owner-approved expanded 44-item backlog, milestone IDs, Godot 4.4.1 and source novella remain authoritative. The existing [F], [O], [O-free] labels mean design, specified build and spec-free build respectively, regardless of model vendor.
+This document is the operational migration, not a change to the approved three-chapter demo. AGENTS.md is the primary OpenAI agent contract; CLAUDE.md is preserved. Original design, owner-approved expanded 46-item backlog, milestone IDs, Godot 4.4.1 and source novella remain authoritative. The existing [F], [O], [O-free] labels mean design, specified build and spec-free build respectively, regardless of model vendor.
 
 ## Roles and cadence (America/New_York)
 
@@ -44,3 +44,6 @@ The first docs-only Godot verification run (47227313633) succeeded, with runtime
 
 ## Owner-approved scope addition (2026-12-04)
 Perceptual Anomalies is now required demo content, but Off by default for the player. See `docs/PERCEPTUAL_ANOMALIES.md`, the narrow exception in the idol art lock and three M4 backlog items. Do not reopen active foundation PRs or stall core checkpoints; finish anomaly work before final QA/performance/export. Target Dec 10 with the existing Dec 13 18:28 ET hard cutoff/quality buffer; owner accepts a slip to incorporate this feature. No required features or gates may be dropped to meet the date. Report actual N/44 once scope PR merges; deliver best verified private candidate with explicit gaps at cutoff, hardware pending if applicable.
+
+## Owner-approved Ambient Narrative Events addition (2026-12-05)
+All five missable background events in `docs/AMBIENT_NARRATIVE_EVENTS.md` are required for complete demo acceptance, separate from optional-player Perceptual Anomalies and core body counts. M3-2 reserves anchors; M4-3b/c implement/integrate after core chapters and anomaly arbitration, before performance/accessibility/final review. Keep core CP1/CP2 moving. Report actual N/46 after independent docs merge. Existing Dec 10 target and Dec 13 18:28 ET cutoff, private candidate fallback and hardware/QA gates remain unchanged; no scope cuts or API spend.
