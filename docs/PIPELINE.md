@@ -1,6 +1,6 @@
 # ChatGPT + Codex delivery pipeline (2026-12-03)
 
-This document is the operational migration, not a change to the approved three-chapter demo. AGENTS.md is the primary OpenAI agent contract; CLAUDE.md is preserved. Original design, 41-item backlog, milestone IDs, Godot 4.4.1 and source novella remain authoritative. The existing [F], [O], [O-free] labels mean design, specified build and spec-free build respectively, regardless of model vendor.
+This document is the operational migration, not a change to the approved three-chapter demo. AGENTS.md is the primary OpenAI agent contract; CLAUDE.md is preserved. Original design, owner-approved expanded 44-item backlog, milestone IDs, Godot 4.4.1 and source novella remain authoritative. The existing [F], [O], [O-free] labels mean design, specified build and spec-free build respectively, regardless of model vendor.
 
 ## Roles and cadence (America/New_York)
 
@@ -41,3 +41,6 @@ Owner setup (only if choosing this extra API-billed option):
 - Native Codex can instead work directly on a repo branch using AGENTS.md and the same QA gates without this optional API-backed runner.
 
 The first docs-only Godot verification run (47227313633) succeeded, with runtime checks intentionally skipped. No Godot gameplay, actual Deck frame-rate, or Codex API run has yet been verified.
+
+## Owner-approved scope addition (2026-12-04)
+Perceptual Anomalies is now required demo content, but Off by default for the player. See `docs/PERCEPTUAL_ANOMALIES.md`, the narrow exception in the idol art lock and three M4 backlog items. Do not reopen active foundation PRs or stall core checkpoints; finish anomaly work before final QA/performance/export. Target Dec 10 with the existing Dec 13 18:28 ET hard cutoff/quality buffer; owner accepts a slip to incorporate this feature. No required features or gates may be dropped to meet the date. Report actual N/44 once scope PR merges; deliver best verified private candidate with explicit gaps at cutoff, hardware pending if applicable.

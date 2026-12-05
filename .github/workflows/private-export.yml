@@ -1,0 +1,63 @@
+name: Private export verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'export_presets.cfg'
+      - 'tools/package_private.sh'
+      - 'tools/check_export_pack.py'
+      - 'tests/test_export_pack.py'
+      - 'docs/INSTALL.md'
+      - '.github/workflows/private-export.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'export_presets.cfg'
+      - 'tools/package_private.sh'
+      - 'tools/check_export_pack.py'
+      - 'tests/test_export_pack.py'
+      - 'docs/INSTALL.md'
+      - '.github/workflows/private-export.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: private-export-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    if: github.event.repository.private == true && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install pinned Godot and matching export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb libgl1 libgl1-mesa-dri zip unzip
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          base=https://github.com/godotengine/godot/releases/download/4.4.1-stable
+          curl --fail --location --retry 3 "$base/Godot_v4.4.1-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 "$base/Godot_v4.4.1-stable_export_templates.tpz" -o "$RUNNER_TEMP/godot/templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot/templates.tpz" 'templates/linux_release.x86_64' 'templates/windows_release_x86_64.exe' 'templates/version.txt' -d "$RUNNER_TEMP/godot"
+          cp "$RUNNER_TEMP/godot/templates/"* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Test, export, inspect and smoke exact checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash tools/package_private.sh "$RUNNER_TEMP/defiled-export"
+          echo "Foundation packaging, not CP1. Exact checkout: $GITHUB_SHA. Windows not executed; no Deck hardware claim." >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload private candidate and evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: defiled-foundation-${{ github.sha }}
+          path: ${{ runner.temp }}/defiled-export/artifacts/
+          if-no-files-found: error
+          retention-days: 14
