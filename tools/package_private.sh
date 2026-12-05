@@ -15,10 +15,31 @@ version="$("$GODOT_BIN" --version)"
 [[ "$version" == 4.4.1.stable* ]] || { echo "Wrong Godot: $version" >&2; exit 1; }
 python3 tests/test_export_pack.py
 bash tools/run_tests.sh
-mkdir -p "$out"/{linux,windows,evidence,artifacts}
+mkdir -p "$out"/{linux,windows,evidence,artifacts,stage}
+# Stage only reviewed runtime files from the exact commit, never the whole repo.
+# Selected-scene export traverses editor dependency metadata and the previous
+# run emitted an empty dependency path. Export all resources of this isolated
+# project instead; the independent PCK policy still fails closed.
+stage="$out/stage"
+runtime=(project.godot export_presets.cfg core/bootstrap.tscn core/game.gd core/save.gd core/settings.gd audio/audio_director.gd)
+# Keep tracked script UIDs where present. No globs or raw source directories.
+for file in "${runtime[@]}"; do
+  if [[ "$file" == *.gd ]] && git cat-file -e "$sha:$file.uid" 2>/dev/null; then
+    runtime+=("$file.uid")
+  fi
+done
+git archive "$sha" -- "${runtime[@]}" | tar -xf - -C "$stage"
+for file in "${runtime[@]}"; do
+  test -f "$stage/$file" && test ! -L "$stage/$file" && test -s "$stage/$file"
+done
+printf '%s\n' "${runtime[@]}" | sort > "$out/evidence/staged-runtime.txt"
+"$GODOT_BIN" --headless --path "$stage" --editor --import 2>&1 | tee "$out/evidence/stage-import.log"
+if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR):' "$out/evidence/stage-import.log"; then
+  echo "Isolated export project import reported errors" >&2; exit 1
+fi
 export_one() {
   local preset="$1" binary="$2" log="$3"
-  "$GODOT_BIN" --headless --path "$root" --export-release "$preset" "$binary" 2>&1 | tee "$log"
+  "$GODOT_BIN" --headless --path "$stage" --export-release "$preset" "$binary" 2>&1 | tee "$log"
   if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR):' "$log"; then
     echo "Export reported errors: $preset" >&2; exit 1
   fi
