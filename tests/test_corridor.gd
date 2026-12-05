@@ -6,19 +6,22 @@ const Corridor = preload("res://levels/test_corridor/test_corridor.tscn")
 const FakeInput = preload("res://tests/test_controller.gd").FakeInput
 
 func run(check: Callable, root: Window) -> void:
+	print("M1-3 corridor traversal suite started")
 	var selector = Selector.new()
 	var a = Zone.new()
 	a.zone_id = &"a"
-	a.priority = 3
+	a.selection_priority = 3
 	a.roll_degrees = -1.0
 	var b = Zone.new()
 	b.zone_id = &"b"
-	b.priority = 3
+	b.selection_priority = 3
 	b.roll_degrees = -2.0
 	check.call(selector.select([]).zone_id == &"neutral", "Zone default neutral")
 	check.call(selector.select([b, a]).zone_id == &"a", "Zone tie stable by ID")
-	b.priority = 4
-	check.call(selector.select([a, b]).zone_id == &"b", "Higher priority wins")
+	b.selection_priority = 4
+	a.priority = 100.0
+	b.priority = 0.0
+	check.call(selector.select([a, b]).zone_id == &"b", "Selection priority wins independently of native Area3D priority")
 	check.call(selector.select([a]).zone_id == &"a" and selector.select([]).zone_id == &"neutral", "Zone exit and reset")
 	a.free()
 	b.free()
@@ -98,3 +101,4 @@ func run(check: Callable, root: Window) -> void:
 	check.call(not world.is_door_open() and player.position.z > -0.1 and world.current_zone().zone_id == &"entry", "Reset restores door, spawn, zone")
 	world.queue_free()
 	await tree.process_frame
+	print("M1-3 corridor traversal suite completed")
