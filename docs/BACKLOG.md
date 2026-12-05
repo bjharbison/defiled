@@ -42,7 +42,7 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 ## M3 The chapters (checkpoint CP2)
 
 - [x] M3-1 [F] Chapter scripts: beats, every line of text (subtitles, notebook entries, clue text, deduction statements, terminal logs, end card), adapted from the novella. Store as data in `story/`. Write `docs/story/ADAPTATION.md` noting what came from which chapter. (2026-12-05, 4e874d4)
-- [ ] M3-2 [F] Level designs for all three chapters: layouts, sightlines, NPC routes, hiding spots, strobe timing, checkpoints. Specs for M3-3 to M3-8; reserve safe ambient stage anchors per `docs/AMBIENT_NARRATIVE_EVENTS.md` without blocking core checkpoints.
+- [x] M3-2 [F] Level designs for all three chapters: layouts, sightlines, NPC routes, hiding spots, strobe timing, checkpoints. Specs for M3-3 to M3-8; reserve safe ambient stage anchors per `docs/AMBIENT_NARRATIVE_EVENTS.md` without blocking core checkpoints. (2026-12-05, 998ec72)
 - [ ] M3-3 [O] Chapter 1 "Ship's Night" level build with NPCs and notice tuning. (spec: yes)
 - [ ] M3-4 [O] Chapter 1 maintenance bay finale (scripted stills sequence, Cole frozen, idol back in the bag). (spec: yes)
 - [ ] M3-5 [O] Chapter 2 "The Spur" level, clues and deduction. (spec: yes)
