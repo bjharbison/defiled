@@ -53,35 +53,35 @@ material = SubResource("deck")
 size = Vector3(2.8, 0.3, 6.11882)
 
 [sub_resource type="BoxMesh" id="m3"]
-size = Vector3(2.15, 0.05, 0.72)
+size = Vector3(2.8, 1.32500, 0.75)
 material = SubResource("tread")
 
 [sub_resource type="BoxMesh" id="m4"]
-size = Vector3(2.15, 0.05, 0.72)
+size = Vector3(2.8, 1.17500, 0.75)
 material = SubResource("tread")
 
 [sub_resource type="BoxMesh" id="m5"]
-size = Vector3(2.15, 0.05, 0.72)
+size = Vector3(2.8, 1.02500, 0.75)
 material = SubResource("tread")
 
 [sub_resource type="BoxMesh" id="m6"]
-size = Vector3(2.15, 0.05, 0.72)
+size = Vector3(2.8, 0.87500, 0.75)
 material = SubResource("tread")
 
 [sub_resource type="BoxMesh" id="m7"]
-size = Vector3(2.15, 0.05, 0.72)
+size = Vector3(2.8, 0.72500, 0.75)
 material = SubResource("tread")
 
 [sub_resource type="BoxMesh" id="m8"]
-size = Vector3(2.15, 0.05, 0.72)
+size = Vector3(2.8, 0.57500, 0.75)
 material = SubResource("tread")
 
 [sub_resource type="BoxMesh" id="m9"]
-size = Vector3(2.15, 0.05, 0.72)
+size = Vector3(2.8, 0.42500, 0.75)
 material = SubResource("tread")
 
 [sub_resource type="BoxMesh" id="m10"]
-size = Vector3(2.15, 0.05, 0.72)
+size = Vector3(2.8, 0.27500, 0.75)
 material = SubResource("tread")
 
 [sub_resource type="BoxMesh" id="m11"]
@@ -445,38 +445,39 @@ rotation_degrees = Vector3(-11.30993, 0, 0)
 shape = SubResource("s2")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="StairRamp"]
+visible = false
 mesh = SubResource("m2")
 
 [node name="Tread0" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.175, -8.375)
+position = Vector3(0, -0.73750, -8.375)
 mesh = SubResource("m3")
 
 [node name="Tread1" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.325, -9.125)
+position = Vector3(0, -0.81250, -9.125)
 mesh = SubResource("m4")
 
 [node name="Tread2" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.475, -9.875)
+position = Vector3(0, -0.88750, -9.875)
 mesh = SubResource("m5")
 
 [node name="Tread3" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.625, -10.625)
+position = Vector3(0, -0.96250, -10.625)
 mesh = SubResource("m6")
 
 [node name="Tread4" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.775, -11.375)
+position = Vector3(0, -1.03750, -11.375)
 mesh = SubResource("m7")
 
 [node name="Tread5" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.925, -12.125)
+position = Vector3(0, -1.11250, -12.125)
 mesh = SubResource("m8")
 
 [node name="Tread6" type="MeshInstance3D" parent="."]
-position = Vector3(0, -1.075, -12.875)
+position = Vector3(0, -1.18750, -12.875)
 mesh = SubResource("m9")
 
 [node name="Tread7" type="MeshInstance3D" parent="."]
-position = Vector3(0, -1.225, -13.625)
+position = Vector3(0, -1.26250, -13.625)
 mesh = SubResource("m10")
 
 [node name="LowerFloor" type="StaticBody3D" parent="."]
