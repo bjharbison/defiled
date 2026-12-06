@@ -3,6 +3,7 @@ extends Node3D
 const Selector = preload("res://world/zone_selector.gd")
 const Assets = preload("res://assets/asset_table.gd")
 const Haptics = preload("res://audio/pulse_haptics.gd")
+const Lighting = preload("res://world/corridor_lighting.gd")
 signal corridor_completed()
 signal zone_changed(zone: Dictionary)
 
@@ -15,14 +16,18 @@ var _completed := false
 var _geometry: Node3D
 var _audio: Node
 var _haptics: Node
+var _lighting
 
 func _ready() -> void:
 	var geometry_scene: PackedScene = Assets.RESOURCES[&"lower_ring_greybox"]
 	_geometry = geometry_scene.instantiate()
 	add_child(_geometry)
 	_geometry.get_node("HabPanel").activated.connect(_open_door)
+	_lighting = Lighting.new()
+	add_child(_lighting)
 	var settings = get_node_or_null("/root/Settings")
 	if settings != null:
+		_lighting.apply_settings(settings.snapshot())
 		player.apply_settings(settings.snapshot())
 		settings.settings_changed.connect(_settings_changed)
 	player.set_zone(_selector.select([]))
@@ -58,6 +63,7 @@ func _settings_changed(_keys: PackedStringArray) -> void:
 	var settings = get_node_or_null("/root/Settings")
 	if settings != null:
 		player.apply_settings(settings.snapshot())
+		_lighting.apply_settings(settings.snapshot())
 		if is_instance_valid(_haptics):
 			_haptics.enabled = bool(settings.get_value(&"vibration"))
 			if not _haptics.enabled:
