@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# M0-7: private foundation packaging; never publishes a release.
+# M1-8: local restricted CP1 packaging; never publishes a release.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root="$(pwd -P)"
@@ -21,7 +21,16 @@ mkdir -p "$out"/{linux,windows,evidence,artifacts,stage}
 # run emitted an empty dependency path. Export all resources of this isolated
 # project instead; the independent PCK policy still fails closed.
 stage="$out/stage"
-runtime=(project.godot export_presets.cfg core/bootstrap.tscn core/game.gd core/save.gd core/settings.gd audio/audio_director.gd)
+runtime=(
+  project.godot export_presets.cfg
+  core/bootstrap.tscn core/bootstrap.gd core/game.gd core/save.gd core/settings.gd core/tuning.gd
+  audio/audio_director.gd audio/station_soundscape.gd audio/pulse_haptics.gd
+  assets/asset_table.gd assets/generated/lower_ring_greybox.tscn
+  player/fp_controller.tscn player/fp_controller.gd player/input_adapter.gd player/interactable.gd
+  world/drift_zone.gd world/zone_selector.gd world/corridor_lighting.gd
+  levels/test_corridor/test_corridor.tscn levels/test_corridor/corridor_root.gd
+  ui/corridor_hud.tscn ui/subtitles.tscn ui/subtitles.gd ui/prompts.tscn ui/prompts.gd ui/input_glyphs.gd
+)
 # Keep tracked script UIDs where present. No globs or raw source directories.
 for file in "${runtime[@]}"; do
   if [[ "$file" == *.gd ]] && git cat-file -e "$sha:$file.uid" 2>/dev/null; then
@@ -64,21 +73,22 @@ grep -F 'Godot Engine v4.4.1.stable' "$out/evidence/linux-smoke.log"
 if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR):' "$out/evidence/linux-smoke.log"; then
   echo "Exported Linux executable reported runtime errors" >&2; exit 1
 fi
-echo "Linux exported process exited 0 after bounded headless launch (not hardware)." | tee -a "$out/evidence/linux-smoke.log"
+test "$(grep -Fc 'CP1 READY test_corridor' "$out/evidence/linux-smoke.log")" -eq 1
+echo "Linux exported process exited 0 after verified corridor launch (not exported route or hardware)." | tee -a "$out/evidence/linux-smoke.log"
 for os in linux windows; do
   binary=defiled.exe
   [[ "$os" != linux ]] || binary=defiled.x86_64
   cp docs/INSTALL.md "$out/$os/INSTALL.md"
-  printf 'Build: M0 foundation packaging (not CP1)\nCommit: %s\nGodot: %s\nPlatform: %s x86_64\nTests: full project runner and pack policy passed\nLinux: bounded headless launch passed\nWindows: export/inventory only; not executed\nSteam Deck: unverified hardware\n' \
+  printf 'Build: CP1 corridor candidate (restricted; acceptance pending)\nCommit: %s\nGodot: %s\nPlatform: %s x86_64\nTests: full project runner and pack policy passed\nLinux: corridor-ready headless launch passed; exported route unverified\nWindows: export/inventory only; not executed\nSteam Deck: unverified hardware\n' \
     "$sha" "$version" "$os" > "$out/$os/MANIFEST.txt"
   (
     cd "$out/$os"
     sha256sum "$binary" defiled.pck INSTALL.md MANIFEST.txt > SHA256SUMS
     sha256sum -c SHA256SUMS
-    zip -q "$out/artifacts/defiled-foundation-$os-$sha.zip" "$binary" defiled.pck INSTALL.md MANIFEST.txt SHA256SUMS
+    zip -q "$out/artifacts/defiled-cp1-candidate-$os-$sha.zip" "$binary" defiled.pck INSTALL.md MANIFEST.txt SHA256SUMS
     unzip -t "$out/artifacts/defiled-foundation-$os-$sha.zip"
   )
 done
 (cd "$out/artifacts"; sha256sum ./*.zip > ZIP-SHA256SUMS)
 cp "$out/evidence/"*.{log,txt} "$out/artifacts/"
-echo "Private foundation package evidence for $sha at $out/artifacts (no release created)."
+echo "Restricted local CP1 candidate package evidence for $sha at $out/artifacts (no release created)."
