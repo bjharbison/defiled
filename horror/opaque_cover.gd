@@ -9,6 +9,7 @@ var _generation := 0
 var _mode: StringName = &"none"
 var _alpha := 0.0
 var _hold := 0.0
+var _visible_hold := 0.7
 var _presented := false
 var _swapped := false
 var _post_swap := false
@@ -31,7 +32,7 @@ func _apply_alpha() -> void:
 	_rect.visible = _alpha > 0.0
 
 func request_cover(mode: StringName) -> int:
-	if state != State.CLEAR:
+	if state != State.CLEAR or _visible_hold < 0.7:
 		return -1
 	_generation += 1
 	_mode = &"normal" if mode == &"normal" else &"none"
@@ -48,6 +49,8 @@ func _process(delta: float) -> void:
 func advance(delta: float) -> void:
 	var duration := 0.45 if _mode == &"none" else 0.0
 	match state:
+		State.CLEAR:
+			_visible_hold += delta
 		State.COVERING:
 			_alpha = 1.0 if duration == 0.0 else minf(1.0, _alpha + delta / duration)
 			_apply_alpha()
@@ -59,6 +62,7 @@ func advance(delta: float) -> void:
 			_apply_alpha()
 			if _alpha == 0.0:
 				state = State.CLEAR
+				_visible_hold = 0.0
 				revealed.emit(_generation)
 
 func _on_draw() -> void:
