@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Cover = preload("res://horror/opaque_cover.gd")
+const Lighting = preload("res://world/corridor_lighting.gd")
 
 func run(check: Callable, root: Window) -> void:
 	print("M1-5 opaque cover suite started")
@@ -43,5 +44,27 @@ func run(check: Callable, root: Window) -> void:
 	check.call(next_token != cancel_token, "Generation advances on cancel")
 	cover.cancel()
 	cover.queue_free()
+	await root.get_tree().process_frame
+	var lights = Lighting.new()
+	root.add_child(lights)
+	lights.set_process(false)
+	var count := 0
+	for child in lights.get_children():
+		if child is Light3D:
+			count += 1
+			check.call(not child.shadow_enabled, "Local strips do not cast dynamic shadows")
+	check.call(count == 8, "Eight local lamps; plus corridor key remains within Deck budget")
+	lights.apply_settings({"flash_mode": "none"})
+	lights._process(5.0)
+	check.call(is_equal_approx(lights._gutter.light_energy, 0.65), "Non-flashing stable light")
+	lights.apply_settings({"flash_mode": "normal", "reduce_motion": true})
+	lights.set_preview(1.0)
+	check.call(not lights._preview.visible, "Reduced-motion disables depth preview")
+	lights.apply_settings({"flash_mode": "normal", "reduce_motion": false})
+	lights.set_preview(1.0)
+	check.call(lights._preview.visible, "Restrained preview enabled only explicitly")
+	lights._process(2.0)
+	check.call(absf(lights._gutter.light_energy - 0.65) <= 0.036, "Normal gutter amplitude bounded")
+	lights.queue_free()
 	await root.get_tree().process_frame
 	print("M1-5 opaque cover suite completed")
