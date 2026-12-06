@@ -61,6 +61,28 @@ func _ready() -> void:
 		if get_tree().current_scene == self and DisplayServer.get_name() != "headless":
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+		call_deferred("_check_playable_entry")
+
+func _check_playable_entry() -> void:
+	# Fixtures and the development bot are deliberately not production launches.
+	if get_tree().current_scene != self:
+		return
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if not is_inside_tree() or get_tree().current_scene != self:
+		return
+	var markers := get_route_markers()
+	var valid := is_instance_valid(player) and is_instance_valid(_hud)
+	if valid:
+		valid = player.is_physics_processing() and player.camera.is_current() and player.global_position.distance_to(get_spawn_transform().origin) <= 0.5
+	for marker in [&"spawn", &"stair_top", &"stair_bottom", &"service_entry", &"service_exit", &"hab_panel_approach", &"hab_exit"]:
+		valid = valid and markers.has(marker)
+	if not valid:
+		printerr("CP1 FAILED: invalid playable scene, player, camera, HUD or route")
+		get_tree().quit(1)
+		return
+	print("CP1 READY test_corridor")
+
 func _exit_tree() -> void:
 	if is_instance_valid(_audio):
 		_audio.reset_scene_audio()
@@ -138,6 +160,8 @@ func _physics_process(_delta: float) -> void:
 	if _door_open and not _completed and player.position.z < -33.7:
 		_completed = true
 		corridor_completed.emit()
+		if get_tree().current_scene == self and is_instance_valid(_hud):
+			_hud.get_node("Safe/Stack/Subtitles").show_line("", "Test corridor complete. Checkpoint preview only.", 12.0)
 
 func _open_door(_actor: Node) -> void:
 	if _door_open:
