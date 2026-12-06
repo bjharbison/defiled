@@ -23,12 +23,11 @@ def pack(paths, flags=0):
 
 
 class ExportPrivacyTests(unittest.TestCase):
-    valid = ["res://project.binary", "res://core/bootstrap.tscn.remap",
-             "res://.godot/exported/123/export-abc-bootstrap.scn",
-             "res://core/game.gd.remap", "res://core/game.gdc",
-             "res://core/save.gd.remap", "res://core/save.gdc",
-             "res://core/settings.gd.remap", "res://core/settings.gdc",
-             "res://audio/audio_director.gd.remap", "res://audio/audio_director.gdc"]
+    modules = ("core/bootstrap", "core/game", "core/save", "core/settings", "core/tuning", "audio/audio_director", "audio/station_soundscape", "audio/pulse_haptics", "assets/asset_table", "player/fp_controller", "player/input_adapter", "player/interactable", "world/drift_zone", "world/zone_selector", "world/corridor_lighting", "levels/test_corridor/corridor_root", "ui/subtitles", "ui/prompts", "ui/input_glyphs")
+    scenes = ("core/bootstrap", "levels/test_corridor/test_corridor", "assets/generated/lower_ring_greybox", "player/fp_controller", "ui/corridor_hud", "ui/subtitles", "ui/prompts")
+    valid = ["res://project.binary"] + [
+        "res://" + m + suffix for m in modules for suffix in (".gd.remap", ".gdc")
+    ] + ["res://" + m + ".tscn.remap" for m in scenes]
 
     def inspect(self, data):
         with tempfile.TemporaryDirectory() as directory:
@@ -45,7 +44,7 @@ class ExportPrivacyTests(unittest.TestCase):
                      "assets/source/raw.glb", "story/novella.pdf",
                      "core/.env", "core/private.pem", "res://../docs/source.txt",
                      "res://.git/config", "res://.godot/imported/novella.pdf-abc.res",
-                     "res://core/secret.json"):
+                     "res://core/secret.json", "res://tools/bot_player.gdc",\n                     "res://levels/fixtures/cp1.tscn", "res://assets/generated/extra.pdf"):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 self.inspect(pack(self.valid + [path]))
 
@@ -55,7 +54,7 @@ class ExportPrivacyTests(unittest.TestCase):
                 self.inspect(pack(paths))
 
     def test_required_runtime_dependencies(self):
-        for module in ("core/game", "core/save", "core/settings", "audio/audio_director"):
+        for module in self.modules + self.scenes:
             with self.subTest(module=module), self.assertRaises(ValueError):
                 self.inspect(pack([p for p in self.valid if not p.startswith("res://" + module + ".")]))
 
