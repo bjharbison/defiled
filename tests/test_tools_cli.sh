@@ -29,6 +29,23 @@ if "$GODOT_BIN" --headless --path . --script res://tools/screenshot.gd -- --fixt
 fi
 test ! -e "$tmp/bad.json"
 test ! -e "$tmp/headless.png"
+# Run the actual controller-driven route, not a teleport or geometry-only probe.
+timeout 90s "$GODOT_BIN" --headless --path . --fixed-fps 60 -- --bot --level=test_corridor >"$tmp/bot.log" 2>&1 || { cat "$tmp/bot.log"; exit 1; }
+cat "$tmp/bot.log"
+grep -Fq 'BOT SUCCESS test_corridor' "$tmp/bot.log"
+for marker in stair_top stair_bottom service_entry service_exit hab_panel_approach hab_exit; do
+  grep -Fq "BOT REACHED $marker" "$tmp/bot.log"
+done
+grep -Fq 'BOT INTERACT hab_panel' "$tmp/bot.log"
+grep -Fq 'BOT CROUCH verified' "$tmp/bot.log"
+grep -Fq 'BOT STAND verified' "$tmp/bot.log"
+set +e
+timeout 15s "$GODOT_BIN" --headless --path . --fixed-fps 60 -- --bot --level=unknown >"$tmp/bad-bot.log" 2>&1
+bad_bot_status=$?
+set -e
+cat "$tmp/bad-bot.log"
+test "$bad_bot_status" -eq 1
+grep -Fq 'BOT FAILED' "$tmp/bad-bot.log"
 if command -v xvfb-run >/dev/null 2>&1; then
   display=(xvfb-run -a -s "-screen 0 1600x1000x24")
 elif [[ -n "${DISPLAY:-}" ]]; then
