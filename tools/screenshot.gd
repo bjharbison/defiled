@@ -53,7 +53,7 @@ func _run() -> void:
 		_fail("PNG save failed: " + error_string(error))
 		return
 	print("Captured ", opts.fixture, " at 1280x800 using ", RenderingServer.get_current_rendering_method(), ": ", opts.screenshot)
-	# Opt-in synthetic fixture evidence from private CI logs. Full-resolution
+	# Opt-in synthetic fixture evidence only (no manuscript). Full-resolution
 	# settings capture is chunked to avoid log line limits.
 	if OS.get_environment("DEFILED_CAPTURE_PREVIEW") == "1" and opts.fixture == "empty_corridor":
 		var preview := frame.duplicate() as Image
@@ -69,7 +69,7 @@ func _run() -> void:
 		print("DEFILED_CONTROLLER_PNG_LENGTH=", controller_encoded.length())
 		for start in range(0, controller_encoded.length(), 4096):
 			print("DEFILED_CONTROLLER_PNG_CHUNK=", controller_encoded.substr(start, 4096))
-	if OS.get_environment("DEFILED_CAPTURE_PREVIEW") == "1" and (String(opts.fixture).begins_with("corridor_") or String(opts.fixture).begins_with("idol_cover_")):
+	if OS.get_environment("DEFILED_CAPTURE_PREVIEW") == "1" and (String(opts.fixture).begins_with("corridor_") or String(opts.fixture).begins_with("idol_cover_") or String(opts.fixture).begins_with("hud_test")):
 		var corridor_encoded := Marshalls.raw_to_base64(frame.save_png_to_buffer())
 		print("DEFILED_CORRIDOR_PNG_BEGIN=", opts.fixture, ":", corridor_encoded.length())
 		for start in range(0, corridor_encoded.length(), 4096):
