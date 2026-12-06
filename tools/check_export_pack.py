@@ -74,9 +74,18 @@ def inspect_pack(path):
         if "project.binary" not in names or not (
                 {"core/bootstrap.tscn", "core/bootstrap.tscn.remap"} & names):
             raise ValueError("Missing exported project or bootstrap scene")
-        for module in ("core/game", "core/save", "core/settings", "audio/audio_director"):
+        for module in (
+                "core/bootstrap", "core/game", "core/save", "core/settings", "core/tuning",
+                "audio/audio_director", "audio/station_soundscape", "audio/pulse_haptics",
+                "assets/asset_table", "player/fp_controller", "player/input_adapter", "player/interactable",
+                "world/drift_zone", "world/zone_selector", "world/corridor_lighting",
+                "levels/test_corridor/corridor_root", "ui/subtitles", "ui/prompts", "ui/input_glyphs"):
             if module + ".gd" not in names and not ({module + ".gdc", module + ".gd.remap"} <= names):
                 raise ValueError(f"Missing required runtime script: {module}")
+        for scene in ("levels/test_corridor/test_corridor", "assets/generated/lower_ring_greybox",
+                      "player/fp_controller", "ui/corridor_hud", "ui/subtitles", "ui/prompts"):
+            if not ({scene + ".tscn", scene + ".tscn.remap"} & names):
+                raise ValueError(f"Missing required runtime scene: {scene}")
         return sorted(names)
 
 
