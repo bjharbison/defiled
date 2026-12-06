@@ -44,7 +44,7 @@ func _capture_transition() -> void:
 	if capture_stage == 1:
 		ready_for_capture = true
 		return
-	while not cover.reveal(&"normal"):
+	while not cover.reveal(token, &"normal"):
 		await get_tree().process_frame
 	while cover.state != Cover.State.CLEAR:
 		await get_tree().process_frame
