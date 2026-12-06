@@ -23,7 +23,9 @@ func _run() -> void:
 		quit(1)
 		return
 	root.size = Vector2i(1280, 800)
-	for mode in [&"normal", &"none"]:
+	for variant in range(4):
+		var mode: StringName = &"normal" if variant % 2 == 0 else &"none"
+		var cancelling := variant >= 2
 		var fixture = Fixture.instantiate()
 		root.add_child(fixture)
 		await RenderingServer.frame_post_draw
@@ -53,21 +55,37 @@ func _run() -> void:
 					quit(1)
 					return
 				swapped = true
+				if cancelling:
+					if not cover.cancel(token):
+						printerr("M1-5 graphical: post-swap cancel refused")
+						quit(1)
+						return
+					cover.invalidate_presentation()
 				continue
 			if swapped and not revealed:
+				if cancelling and cover.state in [Cover.State.REVEALING, Cover.State.CLEAR]:
+					if not post_frame:
+						printerr("M1-5 graphical: cancelled swap revealed before a black frame")
+						quit(1)
+						return
+					revealed = true
+					if cover.state == Cover.State.CLEAR:
+						break
+					continue
 				if not _black_frame():
 					printerr("M1-5 graphical: post-swap frame exposed world")
 					quit(1)
 					return
 				post_frame = true
-				revealed = cover.reveal(mode)
+				if not cancelling:
+					revealed = cover.reveal(token, mode)
 			elif revealed and cover.state == Cover.State.CLEAR:
 				break
 		if not swapped or not post_frame or not revealed or cover.state != Cover.State.CLEAR:
 			printerr("M1-5 graphical: transition did not finish")
 			quit(1)
 			return
-		print("M1-5 graphical opaque transition passed: ", mode, " rendered frames=", frames)
+		print("M1-5 graphical opaque transition passed: ", mode, " cancelled=", cancelling, " rendered frames=", frames)
 		fixture.queue_free()
 		await process_frame
 	print("M1-5 graphical cover checks completed")
