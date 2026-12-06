@@ -5,6 +5,10 @@ const Adapter = preload("res://player/input_adapter.gd")
 signal noise_emitted(position: Vector3, strength: float)
 signal interaction_requested(target: Node)
 signal hold_progress_changed(value: float)
+signal interaction_target_changed(target: Node, mode: StringName)
+signal input_adapter_changed(adapter: Node)
+var _hint_id := 0
+var _hint_mode: StringName = &"none"
 
 @onready var collider: CollisionShape3D = $CollisionShape3D
 @onready var yaw: Node3D = $Yaw
@@ -43,6 +47,7 @@ func _ready() -> void:
 
 func configure(input_adapter: Node, settings: Dictionary, zone: Dictionary) -> void:
 	_input = input_adapter
+	input_adapter_changed.emit(_input)
 	apply_settings(settings)
 	set_zone(zone)
 
@@ -57,12 +62,26 @@ func apply_settings(snapshot: Dictionary) -> void:
 func set_zone(zone: Dictionary) -> void:
 	_zone = zone.duplicate(true)
 
+func input_adapter() -> Node:
+	return _input
+
+func movement_locked() -> bool:
+	return _move_locked
+
+func _publish_hint(target: Node, mode: StringName) -> void:
+	var id := target.get_instance_id() if is_instance_valid(target) else 0
+	if id != _hint_id or mode != _hint_mode:
+		_hint_id = id
+		_hint_mode = mode
+		interaction_target_changed.emit(target, mode)
+
 func set_control_lock(move_locked: bool, look_locked: bool) -> void:
 	_move_locked = move_locked
 	_look_locked = look_locked
 	if move_locked:
 		velocity = Vector3.ZERO
 		_cancel_hold()
+		_publish_hint(null, &"none")
 		_wait_release = true
 	if is_instance_valid(_input) and _input.has_method("reset_mouse_delta"):
 		_input.reset_mouse_delta()
@@ -80,6 +99,7 @@ func reset_to(marker: Transform3D) -> void:
 	_phase = 0.0
 	_zone_roll = 0.0
 	_cancel_hold()
+	_publish_hint(null, &"none")
 	_wait_release = true
 	_move_locked = false
 	_look_locked = false
@@ -241,6 +261,7 @@ func _activate(target: Node) -> void:
 func _update_interaction(delta: float) -> void:
 	var target := _target()
 	var mode: StringName = target.interaction_mode() if is_instance_valid(target) else &"none"
+	_publish_hint(target, mode)
 	if _input.has_method("set_interaction_mode"):
 		_input.set_interaction_mode(mode)
 	if _wait_release:
