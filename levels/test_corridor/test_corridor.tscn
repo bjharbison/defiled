@@ -1,0 +1,119 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://levels/test_corridor/corridor_root.gd" id="1"]
+[ext_resource type="PackedScene" path="res://player/fp_controller.tscn" id="2"]
+[ext_resource type="Script" path="res://world/drift_zone.gd" id="3"]
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.08, 0.09, 0.1, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.88, 0.87, 0.84, 1)
+ambient_light_energy = 0.8
+
+[sub_resource type="BoxShape3D" id="Zone_entry"]
+size = Vector3(6.6, 5, 9)
+
+[sub_resource type="BoxShape3D" id="Zone_stairs"]
+size = Vector3(6.6, 5, 15)
+
+[sub_resource type="BoxShape3D" id="Zone_service"]
+size = Vector3(6.6, 5, 13)
+
+[node name="TestCorridor" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -20, 0)
+light_energy = 0.7
+shadow_enabled = false
+
+[node name="Player" parent="." instance=ExtResource("2")]
+
+[node name="Route" type="Node3D" parent="."]
+
+[node name="spawn" type="Marker3D" parent="Route"]
+position = Vector3(0, 0, 0)
+
+[node name="stair_top" type="Marker3D" parent="Route"]
+position = Vector3(0, 0, -7.5)
+
+[node name="stair_bottom" type="Marker3D" parent="Route"]
+position = Vector3(0, -1.2, -14.5)
+
+[node name="service_entry" type="Marker3D" parent="Route"]
+position = Vector3(0, -1.2, -22)
+
+[node name="service_exit" type="Marker3D" parent="Route"]
+position = Vector3(0, -1.2, -28)
+
+[node name="hab_panel_approach" type="Marker3D" parent="Route"]
+position = Vector3(0.75, -1.2, -31.35)
+
+[node name="hab_exit" type="Marker3D" parent="Route"]
+position = Vector3(0, -1.2, -34.5)
+
+[node name="Views" type="Node3D" parent="."]
+
+[node name="entry_view" type="Marker3D" parent="Views"]
+position = Vector3(0, 1.62, -0.2)
+rotation_degrees = Vector3(-3, 0, 0)
+
+[node name="stairs_view" type="Marker3D" parent="Views"]
+position = Vector3(0, 1.62, -7.2)
+rotation_degrees = Vector3(-15, 0, 0)
+
+[node name="crawl_view" type="Marker3D" parent="Views"]
+position = Vector3(0, 0.42, -21.1)
+rotation_degrees = Vector3(-8, 0, 0)
+
+[node name="hab_view" type="Marker3D" parent="Views"]
+position = Vector3(0, 0.42, -29.3)
+rotation_degrees = Vector3(-3, 0, 0)
+
+[node name="Zones" type="Node3D" parent="."]
+
+[node name="entry" type="Area3D" parent="Zones"]
+position = Vector3(0, 1.3, -3.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3")
+zone_id = &"entry"
+selection_priority = 1
+roll_degrees = -1.0
+pulse_strength = 0.25
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/entry"]
+shape = SubResource("Zone_entry")
+
+[node name="stairs" type="Area3D" parent="Zones"]
+position = Vector3(0, 0.75, -15.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3")
+zone_id = &"stairs"
+selection_priority = 2
+roll_degrees = -2.0
+pulse_strength = 0.65
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/stairs"]
+shape = SubResource("Zone_stairs")
+
+[node name="service" type="Area3D" parent="Zones"]
+position = Vector3(0, 0.15, -29.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3")
+zone_id = &"service"
+selection_priority = 3
+roll_degrees = -2.0
+pulse_strength = 0.85
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/service"]
+shape = SubResource("Zone_service")

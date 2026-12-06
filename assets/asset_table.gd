@@ -1,3 +1,3 @@
 extends RefCounted
 ## All future model, texture and audio resources must be registered here.
-const RESOURCES: Dictionary = {}
+const RESOURCES: Dictionary = {&"lower_ring_greybox": preload("res://assets/generated/lower_ring_greybox.tscn")}

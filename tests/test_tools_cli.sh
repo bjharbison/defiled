@@ -67,4 +67,15 @@ assert header[:8] == b"\x89PNG\r\n\x1a\n"
 assert struct.unpack(">II", header[16:24]) == (1280, 800)
 print("Controller fixture PNG header verified; visual QA pending.")
 PY
+for fixture in corridor_entry corridor_stairs corridor_crawl corridor_hab; do
+  DEFILED_CAPTURE_PREVIEW=1 "${display[@]}" "$GODOT_BIN" --path . --rendering-method gl_compatibility --script res://tools/screenshot.gd -- --fixture="$fixture" --screenshot="$tmp/$fixture.png"
+  python3 - "$tmp/$fixture.png" <<'PY'
+import struct, sys
+with open(sys.argv[1], "rb") as f:
+    header = f.read(24)
+assert header[:8] == b"\x89PNG\r\n\x1a\n"
+assert struct.unpack(">II", header[16:24]) == (1280, 800)
+print("Corridor PNG dimensions verified; independent image review pending.")
+PY
+done
 echo "Capture/performance CLI checks passed."
