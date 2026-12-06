@@ -22,7 +22,7 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 - [x] M1-2 [O] First-person controller: walk, slow walk, sprint (noise), crouch, lean, interact, hold-to-act, head bob, Drift sway with reduce-motion option. (spec: yes) (2026-12-05, d1e96eb)
 - [x] M1-3 [O] `levels/test_corridor/`: Lower Ring greybox from CC0 space-base kit pieces with a stairwell (handrails both sides), a crawlway and a hab door; `world/drift_zone.gd`. (spec: yes) (2026-12-05, 9140dd6)
 - [x] M1-4 [O] Audio director and generated station soundscape: recycled-air hiss, conduit ticks, far clangs, the pulse, the idol's layered flute tones (synthesized), ducking. (spec: yes) (2026-12-05, 606ce85)
-- [ ] M1-5 [O] Lighting look: amber night-cycle strips, emergency red, guttering strip shader, light-change post-process (stutter, depth shift); Deck and PC values; early micro-fixture validating opaque cuts and invisible idol repositioning. (spec: yes)
+- [x] M1-5 [O] Lighting look: amber night-cycle strips, emergency red, guttering strip shader, light-change post-process (stutter, depth shift); Deck and PC values; early micro-fixture validating opaque cuts and invisible idol repositioning. (spec: yes) (2026-12-05, 3365ebf)
 - [ ] M1-6 [O] Subtitles and prompt UI (amber-on-black terminal style, 22 px minimum at 1280x800). (spec: yes)
 - [ ] M1-7 [O-free] Bot player v1: follow a level's waypoint path headless, trigger interactions, exit non-zero on stall. `--bot --level=NAME`.
 - [ ] M1-8 [O-free] Checkpoint CP1: export, release `demo-cp1` (walk the test corridor on the Deck).
