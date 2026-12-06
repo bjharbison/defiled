@@ -1,4 +1,4 @@
-"""M0-7 pack inventory privacy regression tests; run with unittest."""
+"""CP1 pack inventory privacy regression tests; run with unittest."""
 import importlib.util
 import struct
 import tempfile
@@ -44,7 +44,8 @@ class ExportPrivacyTests(unittest.TestCase):
                      "assets/source/raw.glb", "story/novella.pdf",
                      "core/.env", "core/private.pem", "res://../docs/source.txt",
                      "res://.git/config", "res://.godot/imported/novella.pdf-abc.res",
-                     "res://core/secret.json", "res://tools/bot_player.gdc",\n                     "res://levels/fixtures/cp1.tscn", "res://assets/generated/extra.pdf"):
+                     "res://core/secret.json", "res://tools/bot_player.gdc",
+                     "res://levels/fixtures/cp1.tscn", "res://assets/generated/extra.pdf"):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 self.inspect(pack(self.valid + [path]))
 
