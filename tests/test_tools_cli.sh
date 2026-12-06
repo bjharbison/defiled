@@ -78,4 +78,5 @@ assert struct.unpack(">II", header[16:24]) == (1280, 800)
 print("Corridor PNG dimensions verified; independent image review pending.")
 PY
 done
+"${display[@]}" "$GODOT_BIN" --path . --rendering-method gl_compatibility --script res://tests/test_light_cover_graphical.gd
 echo "Capture/performance CLI checks passed."
