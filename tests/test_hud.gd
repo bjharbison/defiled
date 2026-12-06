@@ -54,7 +54,19 @@ func run(check: Callable, root: Window) -> void:
 		await root.get_tree().process_frame
 	var a: Rect2 = subtitles.get_global_rect()
 	var b: Rect2 = prompts.get_global_rect()
-	check.call(a.end.y <= b.position.y and b.end.y <= root.size.y - 31 and a.position.x >= 47 and a.end.x <= root.size.x - 47 and a.position.y >= 0, "Max-size HUD fits safe area without overlap")
+	var viewport_rect: Rect2 = root.get_visible_rect()
+	print("HUD layout metrics: window=", root.size, " logical=", viewport_rect, " safe=", hud.get_node("Safe").get_global_rect(), " stack=", hud.get_node("Safe/Stack").get_global_rect(), " subtitle=", a, " prompt=", b)
+	check.call(viewport_rect.size.x >= 1280 and viewport_rect.size.y >= 800, "Deck logical viewport minimum")
+	check.call(a.size.x > 0 and a.size.y > 0 and b.size.x > 0 and b.size.y > 0 and a.end.y <= b.position.y and b.end.y <= viewport_rect.end.y - 31 and a.position.x >= viewport_rect.position.x + 47 and a.end.x <= viewport_rect.end.x - 47 and a.position.y >= viewport_rect.position.y, "Max-size HUD fits safe area without overlap")
+	check.call(b.position.x >= viewport_rect.position.x + 47 and b.end.x <= viewport_rect.end.x - 47 and absf(b.end.y - (viewport_rect.end.y - 32)) <= 1.0, "Prompt anchored at safe bottom")
+	prompts.clear()
+	for i in range(4):
+		await root.get_tree().process_frame
+	check.call(absf(subtitles.get_global_rect().end.y - (viewport_rect.end.y - 32)) <= 1.0, "Subtitle reflows when prompt hidden")
+	prompts.show_action(&"hold_act", "Seal panel", true)
+	for i in range(4):
+		await root.get_tree().process_frame
+	check.call(subtitles.get_global_rect().end.y <= prompts.get_global_rect().position.y and absf(prompts.get_global_rect().end.y - (viewport_rect.end.y - 32)) <= 1.0, "Prompt reappearance preserves stack")
 	check.call(prompts.get_node("Rows/Action").get_theme_font_size("font_size") >= 22 and prompts.get_node("Rows/Progress").get_theme_font_size("font_size") >= 22, "Prompt text minimum")
 	adapter.queue_free()
 	hud.queue_free()
