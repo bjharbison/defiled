@@ -24,7 +24,7 @@ The Design run keeps at least four `[O]` items specced ahead at all times; writi
 - [x] M1-4 [O] Audio director and generated station soundscape: recycled-air hiss, conduit ticks, far clangs, the pulse, the idol's layered flute tones (synthesized), ducking. (spec: yes) (2026-12-05, 606ce85)
 - [x] M1-5 [O] Lighting look: amber night-cycle strips, emergency red, guttering strip shader, light-change post-process (stutter, depth shift); Deck and PC values; early micro-fixture validating opaque cuts and invisible idol repositioning. (spec: yes) (2026-12-05, 3365ebf)
 - [x] M1-6 [O] Subtitles and prompt UI (amber-on-black terminal style, 22 px minimum at 1280x800). (spec: yes) (2026-12-06, 5b745d5)
-- [ ] M1-7 [O-free] Bot player v1: follow a level's waypoint path headless, trigger interactions, exit non-zero on stall. `--bot --level=NAME`.
+- [x] M1-7 [O-free] Bot player v1: follow a level's waypoint path headless, trigger interactions, exit non-zero on stall. `--bot --level=NAME`. (2026-12-06, 71b279e)
 - [ ] M1-8 [O-free] Checkpoint CP1: export, release `demo-cp1` (walk the test corridor on the Deck).
 
 ## M2 Horror systems
