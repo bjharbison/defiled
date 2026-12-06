@@ -29,6 +29,16 @@ if "$GODOT_BIN" --headless --path . --script res://tools/screenshot.gd -- --fixt
 fi
 test ! -e "$tmp/bad.json"
 test ! -e "$tmp/headless.png"
+# Ordinary project startup must reach the real playable scene, not an empty shell.
+mkdir -p "$tmp/cp1-home/data" "$tmp/cp1-home/config"
+for launch in first repeat; do
+  HOME="$tmp/cp1-home" XDG_DATA_HOME="$tmp/cp1-home/data" XDG_CONFIG_HOME="$tmp/cp1-home/config" \
+    timeout 30s "$GODOT_BIN" --headless --path . --fixed-fps 60 --quit-after 120 >"$tmp/cp1-$launch.log" 2>&1 || { cat "$tmp/cp1-$launch.log"; exit 1; }
+  cat "$tmp/cp1-$launch.log"
+  test "$(grep -Fc 'CP1 READY test_corridor' "$tmp/cp1-$launch.log")" -eq 1
+  test -z "$(find "$tmp/cp1-home" -name checkpoint.json -print -quit)"
+done
+python3 tests/test_export_pack.py
 # Run the actual controller-driven route, not a teleport or geometry-only probe.
 timeout 90s "$GODOT_BIN" --headless --path . --fixed-fps 60 -- --bot --level=test_corridor >"$tmp/bot.log" 2>&1 || { cat "$tmp/bot.log"; exit 1; }
 cat "$tmp/bot.log"
