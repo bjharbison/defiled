@@ -1,4 +1,5 @@
 extends Node3D
+const Assets = preload("res://assets/asset_table.gd")
 ## Cosmetic lighting only; no collision, NPC or gameplay state changes.
 var _gutter: OmniLight3D
 var _elapsed := 0.0
@@ -15,15 +16,7 @@ func _ready() -> void:
 		elif i == 7:
 			tint = Color(0.60, 0.78, 0.9)
 		var strip := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(1.25, 0.045, 0.18)
-		var material := StandardMaterial3D.new()
-		material.albedo_color = tint
-		material.emission_enabled = true
-		material.emission = tint
-		material.emission_energy_multiplier = 0.65
-		mesh.material = material
-		strip.mesh = mesh
+		strip.mesh = Assets.make_lighting_strip(tint)
 		strip.position = Vector3(0, y, z)
 		add_child(strip)
 		var lamp := OmniLight3D.new()
