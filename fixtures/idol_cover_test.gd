@@ -2,7 +2,7 @@ extends Node3D
 ## Isolated test only. Separate static forms; no shared mesh scaling.
 const Cover = preload("res://horror/opaque_cover.gd")
 @export var capture_stage := 0
-var cover: CanvasLayer
+var cover
 var dormant: MeshInstance3D
 var manifested: MeshInstance3D
 var ready_for_capture := false
