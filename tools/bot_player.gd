@@ -7,6 +7,7 @@ const ROUTE = [&"stair_top", &"stair_bottom", &"service_entry", &"service_exit",
 const ARRIVAL := 0.10
 const MAX_TICKS := 1200
 const STALL_TICKS := 150
+var _recording := false
 
 class BotInput extends Node:
 	var motion := Vector2.ZERO
@@ -64,6 +65,12 @@ func _walk(player, input: BotInput, target: Vector3, tree: SceneTree) -> String:
 			return "stall (no progress)"
 		var local: Vector3 = player.yaw.global_basis.inverse() * offset.normalized()
 		input.motion = Vector2(local.x, local.z) * clampf(distance / 0.45, 0.12, 1.0)
+		if _recording:
+			input.motion *= 0.7
+			var desired_yaw := atan2(-offset.x, -offset.z)
+			var turn := clampf(wrapf(desired_yaw - player.yaw.rotation.y, -PI, PI), -0.025, 0.025)
+			if distance > 0.45:
+				input.mouse = Vector2(-rad_to_deg(turn), 0.0) / T.MOUSE_DEGREES
 		await tree.physics_frame
 	input.motion = Vector2.ZERO
 	return "stall (waypoint tick budget)"
@@ -85,6 +92,8 @@ func run(world) -> Dictionary:
 		if not route.has(id):
 			return _result(false, "missing marker " + String(id), visited, completions)
 	var tree: SceneTree = world.get_tree()
+	_recording = OS.get_environment("DEFILED_RECORD_GAMEPLAY") == "1"
+	var start_tick := Engine.get_physics_frames()
 	var player = world.get_node("Player")
 	var input := BotInput.new()
 	world.add_child(input)
@@ -92,6 +101,9 @@ func run(world) -> Dictionary:
 	world.corridor_completed.connect(func(): completions.append(1))
 	var capsule: CapsuleShape3D = player.get_node("CollisionShape3D").shape
 	await tree.physics_frame
+	if _recording:
+		for tick in range(120):
+			await tree.physics_frame
 	for id in ROUTE:
 		var marker: Transform3D = route[id]
 		var failure: String = await _walk(player, input, marker.origin, tree)
@@ -114,6 +126,9 @@ func run(world) -> Dictionary:
 		elif id == &"hab_panel_approach":
 			var panel: Node3D = world.get_node("Geometry/HabPanel")
 			await _aim_at(player, input, panel.global_position, tree)
+			if _recording:
+				for tick in range(60):
+					await tree.physics_frame
 			if player._target() != panel:
 				return _result(false, "panel not in actual interaction ray", visited, completions)
 			input.edges[&"interact"] = true
@@ -125,4 +140,10 @@ func run(world) -> Dictionary:
 			print("BOT INTERACT hab_panel")
 	if completions.size() != 1 or not world.is_door_open():
 		return _result(false, "missing/duplicate real completion signal", visited, completions)
+	if _recording:
+		input.motion = Vector2.ZERO
+		# Keep the real scene/audio running long enough for a useful review clip.
+		var end_tick := maxi(start_tick + 1860, Engine.get_physics_frames() + 120)
+		while Engine.get_physics_frames() < end_tick:
+			await tree.physics_frame
 	return _result(true, "", visited, completions)
