@@ -49,6 +49,7 @@ func _run() -> void:
 	await preload("res://tests/test_controller.gd").new().run(_check, root)
 	await preload("res://tests/test_corridor.gd").new().run(_check, root)
 	preload("res://tests/test_audio.gd").new().run(_check, root)
+	await preload("res://tests/test_light_cover.gd").new().run(_check, root)
 	_scan_scenes("res://")
 	_check(scene_count > 0, "No scenes instantiated")
 	if failures.is_empty():
