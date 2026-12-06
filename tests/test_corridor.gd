@@ -54,21 +54,43 @@ func run(check: Callable, root: Window) -> void:
 		await tree.physics_frame
 	check.call(player.position.z > -23.1 and player.position.z < -21.5, "Standing blocked at low connector")
 	fake.down.clear()
+	var capsule: CapsuleShape3D = player.get_node("CollisionShape3D").shape
+	# physics_frame fires before node physics callbacks. A persistent fake edge
+	# must be held for exactly one physics tick, not a variable render frame.
+	await tree.physics_frame
 	fake.edges[&"crouch"] = true
 	await tree.physics_frame
-	await tree.process_frame
 	fake.edges.clear()
+	check.call(is_equal_approx(capsule.height, 1.15), "Crouch entry uses short capsule")
+	for i in range(500):
+		await tree.physics_frame
+		if player.position.z < -25.0:
+			break
+	fake.motion = Vector2.ZERO
+	for i in range(12):
+		await tree.physics_frame
+	check.call(player.position.z < -25.0 and player.position.z > -26.5, "Real controller stops inside connector")
+	check.call(not player._can_stand(), "Standing clearance blocked inside connector")
+	fake.edges[&"crouch"] = true
+	await tree.physics_frame
+	fake.edges.clear()
+	check.call(is_equal_approx(capsule.height, 1.15), "Attempted uncrouch inside connector remains crouched")
+	fake.motion = Vector2(0, -1)
 	for i in range(500):
 		await tree.physics_frame
 		if player.position.z < -27.8:
 			break
 	check.call(player.position.z < -27.8 and absf(player.position.y + 1.2) < 0.15, "Crouched connector traversal")
 	fake.motion = Vector2.ZERO
+	for i in range(12):
+		await tree.physics_frame
+	var clear_to_stand: bool = player._can_stand()
+	print("M1-3 exit before uncrouch: position=", player.global_position, " height=", capsule.height, " on_floor=", player.is_on_floor(), " clear=", clear_to_stand)
+	check.call(is_equal_approx(capsule.height, 1.15) and clear_to_stand, "Fully clear of low ceiling before uncrouch")
 	fake.edges[&"crouch"] = true
 	await tree.physics_frame
-	await tree.process_frame
 	fake.edges.clear()
-	var capsule: CapsuleShape3D = player.get_node("CollisionShape3D").shape
+	print("M1-3 exit after uncrouch: position=", player.global_position, " height=", capsule.height, " on_floor=", player.is_on_floor())
 	check.call(is_equal_approx(capsule.height, 1.75), "Uncrouch outside connector")
 	check.call(is_zero_approx(player.get_node("Yaw/Pitch/Lean").rotation.z), "Reduced motion removes drift")
 	player.reset_to(Transform3D(Basis.IDENTITY, Vector3(0, -1.2, -31.0)))
@@ -84,7 +106,6 @@ func run(check: Callable, root: Window) -> void:
 	check.call(player._target() == world.get_node("Geometry/HabPanel"), "Hab panel within real reach")
 	fake.edges[&"interact"] = true
 	await tree.physics_frame
-	await tree.process_frame
 	fake.edges.clear()
 	for i in range(4):
 		await tree.physics_frame
