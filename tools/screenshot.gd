@@ -23,7 +23,15 @@ func _run() -> void:
 		_fail("Headless display cannot capture a rendered image")
 		return
 	root.size = Vector2i(1280, 800)
-	root.add_child(packed.instantiate())
+	var instance := packed.instantiate()
+	root.add_child(instance)
+	if String(opts.fixture).begins_with("idol_cover_"):
+		var deadline := Time.get_ticks_msec() + 5000
+		while not bool(instance.get("ready_for_capture")) and Time.get_ticks_msec() < deadline:
+			await process_frame
+		if not bool(instance.get("ready_for_capture")):
+			_fail("Cover fixture timed out")
+			return
 	for index in range(12):
 		await process_frame
 	if root.get_camera_3d() == null:
@@ -34,6 +42,12 @@ func _run() -> void:
 	if frame == null or frame.is_empty() or frame.get_size() != Vector2i(1280, 800):
 		_fail("No rendered 1280x800 image")
 		return
+	if opts.fixture == "idol_cover_black":
+		for pixel in [Vector2i(0, 0), Vector2i(1279, 0), Vector2i(0, 799), Vector2i(1279, 799), Vector2i(640, 400)]:
+			var c := frame.get_pixelv(pixel)
+			if maxf(c.r, maxf(c.g, c.b)) > 0.005:
+				_fail("Cover pixel not opaque black")
+				return
 	var error := frame.save_png(opts.screenshot)
 	if error != OK:
 		_fail("PNG save failed: " + error_string(error))
@@ -55,7 +69,7 @@ func _run() -> void:
 		print("DEFILED_CONTROLLER_PNG_LENGTH=", controller_encoded.length())
 		for start in range(0, controller_encoded.length(), 4096):
 			print("DEFILED_CONTROLLER_PNG_CHUNK=", controller_encoded.substr(start, 4096))
-	if OS.get_environment("DEFILED_CAPTURE_PREVIEW") == "1" and String(opts.fixture).begins_with("corridor_"):
+	if OS.get_environment("DEFILED_CAPTURE_PREVIEW") == "1" and (String(opts.fixture).begins_with("corridor_") or String(opts.fixture).begins_with("idol_cover_")):
 		var corridor_encoded := Marshalls.raw_to_base64(frame.save_png_to_buffer())
 		print("DEFILED_CORRIDOR_PNG_BEGIN=", opts.fixture, ":", corridor_encoded.length())
 		for start in range(0, corridor_encoded.length(), 4096):
