@@ -2,6 +2,7 @@ extends Node3D
 
 const Selector = preload("res://world/zone_selector.gd")
 const Assets = preload("res://assets/asset_table.gd")
+const Haptics = preload("res://audio/pulse_haptics.gd")
 signal corridor_completed()
 signal zone_changed(zone: Dictionary)
 
@@ -12,6 +13,8 @@ var _zone: Dictionary = {}
 var _door_open := false
 var _completed := false
 var _geometry: Node3D
+var _audio: Node
+var _haptics: Node
 
 func _ready() -> void:
 	var geometry_scene: PackedScene = Assets.RESOURCES[&"lower_ring_greybox"]
@@ -31,10 +34,19 @@ func _ready() -> void:
 		add_child(camera)
 		camera.global_transform = marker.global_transform
 		camera.current = true
-	elif get_tree().current_scene == self and DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		_audio = get_node_or_null("/root/Audio")
+		_haptics = Haptics.new()
+		add_child(_haptics)
+		if settings != null:
+			_haptics.enabled = bool(settings.get_value(&"vibration"))
+		zone_changed.connect(_zone_audio)
+		if get_tree().current_scene == self and DisplayServer.get_name() != "headless":
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _exit_tree() -> void:
+	if is_instance_valid(_audio):
+		_audio.reset_scene_audio()
 	if get_tree().current_scene == self and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -46,6 +58,17 @@ func _settings_changed(_keys: PackedStringArray) -> void:
 	var settings = get_node_or_null("/root/Settings")
 	if settings != null:
 		player.apply_settings(settings.snapshot())
+		if is_instance_valid(_haptics):
+			_haptics.enabled = bool(settings.get_value(&"vibration"))
+			if not _haptics.enabled:
+				_haptics.cancel()
+
+func _zone_audio(zone: Dictionary) -> void:
+	var pulse := float(zone.get("pulse_strength", 0.0))
+	if is_instance_valid(_audio):
+		_audio.set_zone(pulse)
+	if is_instance_valid(_haptics):
+		_haptics.pulse = pulse
 
 func get_route_markers() -> Dictionary:
 	var result := {}
@@ -90,6 +113,10 @@ func _set_door(open: bool) -> void:
 	_geometry.get_node("HabPanel/OpenIndicator").visible = open
 
 func reset_fixture() -> void:
+	if is_instance_valid(_audio):
+		_audio.reset_scene_audio()
+	if is_instance_valid(_haptics):
+		_haptics.cancel()
 	_set_door(false)
 	_completed = false
 	player.reset_to(get_spawn_transform())
