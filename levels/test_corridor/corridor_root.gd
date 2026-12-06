@@ -4,6 +4,7 @@ const Selector = preload("res://world/zone_selector.gd")
 const Assets = preload("res://assets/asset_table.gd")
 const Haptics = preload("res://audio/pulse_haptics.gd")
 const Lighting = preload("res://world/corridor_lighting.gd")
+const HUD = preload("res://ui/corridor_hud.tscn")
 signal corridor_completed()
 signal zone_changed(zone: Dictionary)
 
@@ -17,6 +18,8 @@ var _geometry: Node3D
 var _audio: Node
 var _haptics: Node
 var _lighting
+var _hud: CanvasLayer
+var _panel_target := false
 
 func _ready() -> void:
 	var geometry_scene: PackedScene = Assets.RESOURCES[&"lower_ring_greybox"]
@@ -40,6 +43,15 @@ func _ready() -> void:
 		camera.global_transform = marker.global_transform
 		camera.current = true
 	else:
+		_hud = HUD.instantiate()
+		add_child(_hud)
+		var prompts = _hud.get_node("Safe/Stack/Prompts")
+		prompts.bind_input(player.input_adapter())
+		player.input_adapter_changed.connect(prompts.bind_input)
+		player.interaction_target_changed.connect(_interaction_hint)
+		player.hold_progress_changed.connect(prompts.set_hold_progress)
+		if settings != null:
+			_apply_hud_settings(settings.snapshot())
 		_audio = get_node_or_null("/root/Audio")
 		_haptics = Haptics.new()
 		add_child(_haptics)
@@ -64,10 +76,26 @@ func _settings_changed(_keys: PackedStringArray) -> void:
 	if settings != null:
 		player.apply_settings(settings.snapshot())
 		_lighting.apply_settings(settings.snapshot())
+		_apply_hud_settings(settings.snapshot())
 		if is_instance_valid(_haptics):
 			_haptics.enabled = bool(settings.get_value(&"vibration"))
 			if not _haptics.enabled:
 				_haptics.cancel()
+
+func _apply_hud_settings(snapshot: Dictionary) -> void:
+	if is_instance_valid(_hud):
+		_hud.get_node("Safe/Stack/Subtitles").apply_settings(snapshot)
+		_hud.get_node("Safe/Stack/Prompts").apply_settings(snapshot)
+
+func _interaction_hint(target: Node, mode: StringName) -> void:
+	if not is_instance_valid(_hud):
+		return
+	_panel_target = is_instance_valid(target) and target == _geometry.get_node("HabPanel") and mode == &"tap"
+	var prompts = _hud.get_node("Safe/Stack/Prompts")
+	if _panel_target:
+		prompts.show_action(&"interact", "Open hab door")
+	else:
+		prompts.clear()
 
 func _zone_audio(zone: Dictionary) -> void:
 	var pulse := float(zone.get("pulse_strength", 0.0))
@@ -101,6 +129,12 @@ func _physics_process(_delta: float) -> void:
 		_zone = selected
 		player.set_zone(_zone)
 		zone_changed.emit(current_zone())
+	if is_instance_valid(_hud) and not _panel_target:
+		var prompts = _hud.get_node("Safe/Stack/Prompts")
+		if not player.movement_locked() and player.position.z < -20.0 and player.position.z > -28.5:
+			prompts.show_action(&"crouch", "Toggle crouch for the low passage")
+		else:
+			prompts.clear()
 	if _door_open and not _completed and player.position.z < -33.7:
 		_completed = true
 		corridor_completed.emit()
@@ -109,6 +143,7 @@ func _open_door(_actor: Node) -> void:
 	if _door_open:
 		return
 	_set_door(true)
+	_interaction_hint(null, &"none")
 
 func _set_door(open: bool) -> void:
 	_door_open = open
@@ -124,6 +159,9 @@ func reset_fixture() -> void:
 	if is_instance_valid(_haptics):
 		_haptics.cancel()
 	_set_door(false)
+	_interaction_hint(null, &"none")
+	if is_instance_valid(_hud):
+		_hud.get_node("Safe/Stack/Subtitles").clear()
 	_completed = false
 	player.reset_to(get_spawn_transform())
 	_zone = _selector.select([])
