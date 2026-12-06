@@ -67,6 +67,8 @@ func _check_playable_entry() -> void:
 	# Fixtures and the development bot are deliberately not production launches.
 	if get_tree().current_scene != self:
 		return
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	if not is_inside_tree() or get_tree().current_scene != self:
