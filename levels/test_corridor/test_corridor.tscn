@@ -8,8 +8,8 @@
 background_mode = 1
 background_color = Color(0.08, 0.09, 0.1, 1)
 ambient_light_source = 3
-ambient_light_color = Color(0.88, 0.87, 0.84, 1)
-ambient_light_energy = 0.8
+ambient_light_color = Color(0.82, 0.71, 0.61, 1)
+ambient_light_energy = 0.48
 
 [sub_resource type="BoxShape3D" id="Zone_entry"]
 size = Vector3(6.6, 5, 9)
@@ -28,7 +28,7 @@ environment = SubResource("Environment")
 
 [node name="Light" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-50, -20, 0)
-light_energy = 0.7
+light_energy = 0.32
 shadow_enabled = false
 
 [node name="Player" parent="." instance=ExtResource("2")]
